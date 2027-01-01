@@ -170,16 +170,13 @@ const Q={sp:'Saint-Pierre et centre',gb:'Gambetta et Mériadeck',qu:'Quinconces'
 const GR=[['Jouer','soc fle bil bab pet golf bow'],['Au programme','quiz blind kar live dj match hum'],['Boire et manger','ck vin bie rhum mange'],['Le cadre','ter vue cache cosy']];
 const D=['','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 /* position = nom : [latitude, longitude, 1 si approximative] */
-const POS={"Lila and the Barber":[44.839636,-0.581974],"Gagnant Gagnant":[44.858339,-0.558302],"Le Beau Jeu":[44.839174,-0.568989],"Circus":[44.868339,-0.563605],"La Muse Café":[44.813989,-0.556188],"Bocce Saint-Paul":[44.836526,-0.570217],"Effet Mer":[44.871216,-0.562205],"The Houses of Parliament":[44.840597,-0.573013],"HMS Victory":[44.83216,-0.572696],"The Charles Dickens":[44.840032,-0.569263],"The Connemara":[44.838437,-0.581473],"Delirium Café":[44.867252,-0.56172],"Le Balthazar":[44.83243,-0.571089],"The Red Lion":[44.841279,-0.558579],"Le Singe Vert":[44.834055,-0.563141],"Rockwood":[44.843676,-0.570733],"Papi Peyo":[44.864481,-0.557488],"Fire Walk":[44.850746,-0.57159],"L’Engrenage":[44.841171,-0.581879],"Magasin Général":[44.849528,-0.561474],"BAM Karaoke Box":[44.851395,-0.573678],"Pulp":[44.832389,-0.565261],"18 Bourbon Street":[44.860055,-0.556874],"L’Apollo":[44.837252,-0.571658],"Le Fiacre":[44.837685,-0.57553],"L’Avant-Scène":[44.828229,-0.56857],"The Black Cat":[44.83175,-0.577051],"La Guinguette Chez Alriq":[44.8493,-0.5635,1],"Symbiose":[44.849025,-0.570748],"Point Rouge":[44.83098,-0.558315],"Le Froufrou":[44.836296,-0.57606],"Code 23":[44.838811,-0.573235],"Bar de l’Hôtel de Sèze":[44.844655,-0.576388],"Le Bar à Vin":[44.843703,-0.574723],"L’Ampélo":[44.843873,-0.574986],"Le Métropolitain":[44.837829,-0.571196],"Aux Quatre Coins du Vin":[44.839795,-0.570913],"Le Rooftop du Grand Hôtel":[44.842365,-0.57474],"Gina":[44.863365,-0.551254,1],"Mama Shelter":[44.839873,-0.57746,1],"Le Tchanqué":[44.84982,-0.570336,1],"Rooftop Dock G6":[44.864676,-0.558659],"La Belle en Folie":[44.841599,-0.562135],"L’Estacade":[44.8434,-0.5645,1],"Vintage Bar":[44.835776,-0.571439],"Vintage Café":[44.839071,-0.568363],"Wash Bar":[44.837365,-0.567526],"Le Globetrotter":[44.831813,-0.569666]};
+const POS={"Lila and the Barber":[44.839636,-0.581974],"Gagnant Gagnant":[44.858339,-0.558302],"Noub":[44.839174,-0.568989],"Flocus":[44.868339,-0.563605],"La Muse Café":[44.813989,-0.556188],"Bocce Saint-Paul":[44.836526,-0.570217],"Effet Mer":[44.871216,-0.562205],"The Houses of Parliament":[44.840597,-0.573013],"HMS Victory":[44.83216,-0.572696],"The Charles Dickens":[44.840032,-0.569263],"The Connemara":[44.838437,-0.581473],"Delirium Café":[44.867252,-0.56172],"Le Balthazar":[44.83243,-0.571089],"The Red Lion":[44.841279,-0.558579],"Le Singe Vert":[44.834055,-0.563141],"Rockwood":[44.843676,-0.570733],"Papi Peyo":[44.864481,-0.557488],"Fire Walk":[44.850746,-0.57159],"L’Engrenage":[44.841171,-0.581879],"Magasin Général":[44.849528,-0.561474],"BAM Karaoke Box":[44.851395,-0.573678],"Pulp":[44.832389,-0.565261],"18 Bourbon Street":[44.860055,-0.556874],"L’Apollo":[44.837252,-0.571658],"Le Fiacre":[44.837685,-0.57553],"L’Avant-Scène":[44.828229,-0.56857],"The Black Cat":[44.83175,-0.577051],"La Guinguette Chez Alriq":[44.8493,-0.5635,1],"Symbiose":[44.849025,-0.570748],"Point Rouge":[44.83098,-0.558315],"Le Froufrou":[44.836296,-0.57606],"Code 23":[44.838811,-0.573235],"Bar de l’Hôtel de Sèze":[44.844655,-0.576388],"Le Bar à Vin":[44.843703,-0.574723],"L’Ampélo":[44.843873,-0.574986],"Le Métropolitain":[44.837829,-0.571196],"Aux Quatre Coins du Vin":[44.839795,-0.570913],"Le Rooftop du Grand Hôtel":[44.842365,-0.57474],"Gina":[44.863365,-0.551254,1],"Mama Shelter":[44.839873,-0.57746,1],"Le Tchanqué":[44.84982,-0.570336,1],"Rooftop Dock G6":[44.864676,-0.558659],"La Belle en Folie":[44.841599,-0.562135],"L’Estacade":[44.8434,-0.5645,1],"Vintage Bar":[44.835776,-0.571439],"Vintage Café":[44.839071,-0.568363],"Wash Bar":[44.837365,-0.567526],"Le Globetrotter":[44.831813,-0.569666]};
 /* Un bar = nom | quartier | adresse | budget 1-3 | tags | envies (note 1-3) | horaires "jours:ouverture-fermeture" (1=lundi, 26=2h du matin) | description | soirées {jour:texte} | note | saison [mois début, mois fin] */
 const old='Horaires relevés en 2022, à confirmer';
 const RAW=[
 ['Lila and the Barber','gb','14 rue Saint-Sernin',1,'soc quiz blind mange','jeux3 quiz3 potes2 calme2 date1','1-2:17-23;3-5:17-24;6:15-24;7:11-22','Café ludique avec des centaines de jeux en accès libre et une animation différente selon le jour. Tournoi de belote le premier lundi du mois.',{2:'Soirée blind test',3:'Soirée quiz à thème'},old],
-['Gagnant Gagnant','ch','39 quai de Bacalan',1,'soc quiz ter mange','jeux3 quiz2 potes3 calme2','2-5:17-24;6:15-24;7:15-22','Plus de 700 jeux de société dans une grande salle lumineuse, décor inspiré du bassin d’Arcachon. Quiz réguliers.'],
-['Le Beau Jeu','sp','22 rue du Chai des Farines',1,'soc cosy','jeux3 potes2 calme2 date1','','Bar à jeux de société où les trois gérants conseillent et expliquent les règles.',{},'Ouvert du mardi au dimanche'],
-['Circus','ba','75-83 quai Virginie Hériot',2,'golf fle ck mange ter dj','jeux3 potes3 fete2 date1','','Mini-golf 9 trous, fléchettes connectées et shuffleboard sous un décor de chapiteau. Terrasse au bord de l’eau.'],
-['La Muse Café','pa','10 rue Brascassat',1,'soc mange','jeux3 potes2 calme2','4-6:19-26','Environ 1 500 jeux et une cuisine familiale. Le bar à jeux tourne du jeudi au samedi soir.',{},old],
-['Bocce Saint-Paul','sp','31 rue Bouquière',2,'pet mange','jeux2 potes2 date1','1-6:19-22.5;7:19-22','Une pizzeria avec deux terrains de pétanque en intérieur, pour jouer même sous la pluie.',{},old],
+['Noub','sp','22 rue du Chai des Farines',1,'soc cosy mange','jeux3 potes2 calme2 date1','','Bar à jeux et cantine, à l’ancienne adresse du Beau Jeu. On vous aide à choisir un jeu et on explique les règles.',{},'Ouvert du mardi au dimanche'],
+['Flocus','ba','75-83 quai Virginie Hériot',2,'golf fle ck mange ter dj','jeux3 potes3 fete2 date1','','Mini-golf 9 trous, fléchettes connectées et shuffleboard dans l’ancien Circus. Terrasse au bord de l’eau.'],
 ['Effet Mer','ba','280 boulevard Alfred Daney',1,'pet ter','jeux2 potes2','1-7:17-25','Boulodrome, avec des tournois de pétanque et de mölkky.',{},old],
 ['The Houses of Parliament','sp','11 rue du Parlement Sainte-Catherine',1,'quiz bil fle match live bie','quiz3 match3 potes3 jeux2 fete2','1-5:16-26;6:11.5-26;7:15-26','Pub anglais historique : sport en direct, billard et fléchettes interactives.',{3:'Scène ouverte',7:'Le grand quiz du dimanche'}],
 ['HMS Victory','sm','3 place du Général-Sarrail',1,'match bil fle ter bie ck','match3 potes3 jeux2','1:15-25;2-5:15-26;6:13.5-26;7:13.5-24','Grand pub anglais sur deux étages. Les matchs sont projetés en grand sur le mur du fond.'],
@@ -208,7 +205,6 @@ const RAW=[
 ['Code 23','sp','27 rue Arnaud-Miqueu',3,'live ck mange cosy cache','date3 live2 calme1','3-7:19-26','Cocktails et jazz dans un ancien couvent, entre bar en marbre et canapés Chesterfield.',{4:'Jazz live',5:'Jazz live',6:'Soirée à thème'}],
 ['Bar de l’Hôtel de Sèze','qu','23 allées de Tourny',3,'ck vin cosy mange','date2 calme3','1-7:14-24','Le bar feutré d’un hôtel particulier du XVIIIe siècle, pour s’entendre parler.'],
 ['Le Bar à Vin','qu','3 cours du 30-Juillet',1,'vin cosy mange','date2 calme3','','Les vins de Bordeaux au verre, dans la Maison du Vin.'],
-['L’Ampélo','qu','3 rue Gobineau',2,'vin mange','date2 calme2','','Grande cave de 600 références, à boire sur place avec de quoi grignoter.'],
 ['Le Métropolitain','sp','49 cours d’Alsace-et-Lorraine',2,'vin bie mange cosy','date2 calme2 potes1','3-6:18-24;7:18-23','Bar à vin qui garde aussi une trentaine de bières pour les indécis.'],
 ['Aux Quatre Coins du Vin','sp','8 rue de la Devise',2,'vin mange','date2 calme2 potes1','1-2:18-24;3-6:18-25','Une carte magnétique, des distributeurs, et l’on goûte de grands vins à petites doses.'],
 ['Le Rooftop du Grand Hôtel','qu','2-5 place de la Comédie',3,'vue ck mange','vue3 date3','','Vue à 360° face au Grand Théâtre. Salon à champagne chauffé en hiver, cocktails à 19 €.',{},'Sans réservation'],
@@ -225,18 +221,17 @@ const RAW=[
 ];
 /* Relevé OpenStreetMap : nom, quartier, lat, lon, horaires, tags, envies, adresse, description, soirée. Budget et détails absents = non renseignés. */
 const OSM=[
-["ACC, A Cocktail Collective","sp",44.83909,-0.57075,"","ck","date2 potes1","19 rue des Bahutiers","Bar à cocktails du vieux centre.",""],
+["Jeannot","sp",44.83909,-0.57075,"","ck mange","potes2 date1","19 rue des Bahutiers","Bar à cocktails et petites assiettes, à l’ancienne adresse de l’ACC.",""],
 ["A2","ch",44.85441,-0.56917,"","","potes1","","",""],
 ["Absolem","sp",44.83945,-0.56932,"2:17.5-24;3:17.5-25;4-6:17.5-26","","potes1","","",""],
 ["Adiu","sm",44.83599,-0.56662,"3-5:17-26;6:16-26","","potes1","","",""],
 ["Alaïa Surf Café","rd",44.84259,-0.56316,"1-2:8.5-22;3:8.5-23;4-5:8.5-26;6:10-26;7:10-22","","potes1","","",""],
-["Ambrosia","sp",44.83885,-0.56872,"2-6:17-26","ck mange vin bie","date2 potes1","32 rue du Chai des Farines","Cocktails créatifs, tapas et boissons produites en France.",""],
-["Apothek","ch",44.85247,-0.57056,"2-6:19-26","ck cache","date3","96 rue Notre-Dame","Bar à cocktails discret des Chartrons.",""],
+["Le Love","sp",44.83885,-0.56872,"","ck mange","date2 potes2","32 rue du Chai des Farines","Bar à cocktails et tapas, à l’ancienne adresse d’Ambrosia.",""],
+["Gilly Club","ch",44.85247,-0.57056,"","dj ck","fete3 potes1","96 rue Notre-Dame","Club des Chartrons, à l’ancienne adresse de l’Apothek.",""],
 ["ArChie","sp",44.83721,-0.57096,"","","potes1","","",""],
 ["Aube","sp",44.83908,-0.57107,"2-5:17.5-23;6:16.5-23","","potes1","","",""],
 ["Aux P’tits Comptoirs","ch",44.85237,-0.574,"2:17-23;3-5:8.5-26;6:9-26;7:9-15","","potes1","","",""],
 ["Avant Comptoir du Palais","sp",44.8385,-0.56895,"1-7:12-23","","potes1","","",""],
-["Azimut","ba",44.88633,-0.54105,"","bie","potes2","","La taproom de la brasserie bordelaise Azimut.",""],
 ["Bad Mother Fucker Pub","sm",44.82985,-0.57307,"1-6:15-26;7:17-26","bil bie","potes2 jeux1","","Pub avec billard, près de la Victoire.",""],
 ["Bar Casa Bordeaux","gb",44.84126,-0.57792,"1-7:18-24.5","","potes1","","",""],
 ["Bar Cave de Bacalan","ba",44.87344,-0.54923,"2-7:8-22","vin","calme1 potes1","","",""],
@@ -257,7 +252,6 @@ const OSM=[
 ["Bistrot du Fromager Chartrons","ch",44.85323,-0.56744,"","mange","calme1 potes1","","",""],
 ["Bistrot du Fromager Centre","sp",44.84064,-0.57252,"","mange","calme1 potes1","","",""],
 ["BlackRock Pub","pa",44.82795,-0.55929,"","bie","potes2","","",""],
-["Blonde Venus","ba",44.86659,-0.55955,"","live dj","fete2 live2","","Lieu de fête et de concerts des Bassins à flot.",""],
 ["Blouge","sp",44.84092,-0.57129,"2-6:15-24","vin","calme1 date1","","",""],
 ["Bobette","ou",44.84997,-0.58532,"1-6:16.5-24;7:11.5-16.5","","potes1","","",""],
 ["El Bodegon","sm",44.83027,-0.57265,"1-6:7-26","kar bil bie","potes3 fete2 chanter2 jeux1","14 place de la Victoire","Bar étudiant à petits prix, avec billard et soirée karaoké.","3:Karaoké"],
@@ -278,7 +272,7 @@ const OSM=[
 ["Carnaval Café","pa",44.82599,-0.54853,"1-6:8-26","","potes1","","",""],
 ["Casey’s Pub","gb",44.84091,-0.58182,"","bie","potes2","","",""],
 ["Cave de la Gironde","sm",44.83254,-0.57445,"","vin","calme1","","",""],
-["Cépages et Fromages","sp",44.84096,-0.57362,"","vin mange","date1 calme2","","Vins et fromages, comme son nom l’indique.",""],
+["Cépages et Fromages","sp",44.84096,-0.57362,"","vin mange","date1 calme2","","Vins et fromages, comme son nom l’indique. Ouverture non confirmée : appelez avant d’y aller.",""],
 ["Chantilly","sp",44.83837,-0.57669,"","","potes1","","",""],
 ["Chez Fred","sp",44.83839,-0.5696,"","","potes1","","",""],
 ["Chez le Pépère","gb",44.8405,-0.58222,"2-6:17-25","","potes1","","",""],
@@ -295,14 +289,13 @@ const OSM=[
 ["El Pata Negra","sp",44.83912,-0.56979,"","mange","potes1","","",""],
 ["Fainà","sp",44.83728,-0.57199,"1-7:8-26","","potes1","","",""],
 ["Finger Mood","ch",44.85533,-0.56465,"","","potes1","","",""],
-["Flocus","ba",44.86819,-0.56375,"","","potes1","","",""],
 ["Galipette","sm",44.83588,-0.5693,"1-7:17-26","","potes1","","",""],
 ["Golden Apple","ch",44.85457,-0.56979,"","match fle bie mange","match2 potes2 jeux1","46 rue Borie","Pub des Chartrons avec fléchettes et matchs à l’écran.",""],
 ["Grand Bar Castan","sp",44.84033,-0.56951,"1-7:11-26","mange ter","calme2 date1","2 quai de la Douane","Café historique des quais, connu pour son décor de rocaille.",""],
 ["Grand Popo","sm",44.83372,-0.56539,"","","potes1","","",""],
 ["Hecto","rd",44.83577,-0.55161,"1-7:17-24","","potes1","","",""],
 ["Hydrophobie","ch",44.85997,-0.55688,"","","potes1","","",""],
-["Ublo","ba",44.86594,-0.55915,"","live dj vue","fete3 live2","","Le ferry des Bassins à flot, ex-I.Boat : soirées club, et concerts annoncés de retour en janvier 2027. Réouverture récente, à vérifier.",""],
+["Ublo","ba",44.86594,-0.55915,"","live dj vue","fete3 live2","","Le ferry des Bassins à flot, ex-I.Boat : soirées club, et concerts annoncés de retour en janvier 2027. Rouvert à l’automne 2026.",""],
 ["Il Teatro","sm",44.83229,-0.56719,"","","potes1","","",""],
 ["Il Vicolo Rosso","gb",44.83933,-0.58184,"1-4:10-19;5:10-22.5","","potes1","","",""],
 ["Inglorious Bar Star","sm",44.82914,-0.5635,"1-3:10.5-16;4:10.5-24;5:10.5-26","","potes1","","",""],
@@ -310,7 +303,7 @@ const OSM=[
 ["Judor","sp",44.83887,-0.57071,"2-6:18-24","","potes1 date1 calme1","","Bar et cave à cidres.",""],
 ["Jungle Dreams","sm",44.83469,-0.57118,"","","potes1","","",""],
 ["Karting Bowling","ba",44.88891,-0.56183,"1-4:14-25;5-6:14-26;7:14-25","bow","jeux3 potes2","","Bowling, karting et bar, côté Bordeaux-Lac.",""],
-["King Kong Bar","ch",44.85316,-0.5675,"","ck mange","date2 potes2","","Des dim sum servis avec des cocktails travaillés.",""],
+["King Kong Bar","ch",44.85316,-0.5675,"","ck mange","date2 potes2","","Bar à cocktails végétalisé, ambiance jungle et musique pour danser. Ouverture non confirmée : appelez avant d’y aller.",""],
 ["L’Anamour","ch",44.85584,-0.56372,"","","potes1","","",""],
 ["L’Âne qui tousse","sm",44.82694,-0.56765,"4-6:22-26","","potes1","","",""],
 ["L’Antidote","sm",44.83085,-0.57121,"1-3:18.5-24;4-6:18.5-26;7:18.5-24","","potes1","","",""],
@@ -319,8 +312,6 @@ const OSM=[
 ["L’Empire","sp",44.83986,-0.57135,"","hum mange","potes2 date1","14 rue de la Devise","Bar-restaurant avec comedy club et événements mensuels.",""],
 ["L’Éther","sm",44.83506,-0.56787,"1-6:17-26","","potes1","","",""],
 ["L’Officine","ou",44.84528,-0.58537,"2-6:18-25","","potes1","","",""],
-["L’Hexagone","pa",44.82721,-0.55013,"","","potes1","","",""],
-["La Boca Foodcourt","pa",44.82702,-0.54968,"1-2:10.5-15;3-4:10.5-24;5:10.5-25;6:10.5-26;7:10.5-23","mange","potes2","","",""],
 ["La Comtesse","sp",44.8404,-0.57154,"","ck cosy","date3 calme2","","Bar à cocktails intimiste au décor de salon ancien.",""],
 ["La Cueva","sp",44.83722,-0.57088,"","","potes1","","",""],
 ["La Drôlerie","sp",44.84029,-0.57147,"1-7:17-26","","potes1","","",""],
@@ -388,9 +379,7 @@ const OSM=[
 ["Levrette Café","sp",44.84056,-0.57099,"2-3:18-26;4-6:17-26","bie","potes2","","",""],
 ["Lola’s Bar","sm",44.83479,-0.56501,"","","potes1","","",""],
 ["Lord Lion","sm",44.83289,-0.58002,"1-6:17-26","bie","potes2","","",""],
-["Madame Pang","sp",44.83993,-0.57152,"2-4:19-25;5-6:19-26","ck mange","date2 potes1","","Cocktails et cuisine d’inspiration asiatique.",""],
 ["Magnus","sp",44.83835,-0.57562,"1-2:16-25;3-5:16-26;6:15-26;7:16-25","","potes1","","",""],
-["Mille et Une Bières","ba",44.88712,-0.54878,"1-3:12-20;4:12-21;5-6:12-20","bie bil","potes2 jeux1","42 rue Edmond-Besse","Cave et bar à bières avec billard. Ferme tôt.",""],
 ["Minus Pub","sm",44.83518,-0.56948,"1-2:16-24;3-6:16-26;7:16-24","bie","potes2","72 cours Victor-Hugo","",""],
 ["Molly Malone’s","ch",44.8538,-0.56675,"1-7:10.5-26","live bie","potes2 live2","83 quai des Chartrons","Pub irlandais des quais, avec concerts.",""],
 ["Mosaïc","ou",44.84036,-0.599,"1:12-14.5;2-6:16.5-21.5;7:10-13","","potes1","","",""],
@@ -417,7 +406,6 @@ const OSM=[
 ["Space Factory","gb",44.83931,-0.57764,"1-5:17-25;6:16-25.5;7:17-22","bie","potes2","5 rue Beaubadat","Bar à bières artisanales.",""],
 ["Sputnik Bar","sp",44.83782,-0.57156,"1-6:18-26","","potes1","","",""],
 ["Sweeney Todd’s","sp",44.83794,-0.56765,"2-5:17-26;6:12-26;7:12-24","bie","potes2","2 cours d’Alsace-et-Lorraine","",""],
-["Tchin Tchin Wine Bar","sp",44.84029,-0.56977,"1:15-22.5;2-5:16-22.5;6-7:15-22.5","vin","date1 calme2","","Bar à vin entre la place Saint-Pierre et la Bourse.",""],
 ["The Blarney Stone","sp",44.83477,-0.57364,"","bie","potes2","144 cours Victor-Hugo","",""],
 ["The Central Pub","rd",44.84149,-0.56192,"1-7:9-26","bie mange ter","potes2","7 quai des Queyries","Pub dans l’ancienne gare d’Orléans, face aux quais. Ouvert toute l’année.",""],
 ["The Central Pub Gambetta","gb",44.84204,-0.58008,"","bie mange","potes2","","",""],
@@ -436,8 +424,7 @@ const OSM=[
 ["Un Singe en Hiver","ou",44.84994,-0.58585,"","","potes1","","",""],
 ["Walky","sm",44.82782,-0.5687,"","","potes1","","",""],
 ["Whose Bar","sm",44.8354,-0.56859,"","match bab bil fle bie","match3 jeux3 potes3","52 cours Victor-Hugo","Plusieurs écrans, et un sous-sol avec baby-foot, billard, fléchettes et ping-pong.",""],
-["Wine Moment","ch",44.85397,-0.5665,"","vin","date1 calme1","","",""],
-["World of Craft","sm",44.83248,-0.57273,"1-7:17-26","bie","potes2","","Bar consacré aux bières craft.",""],
+["World of Craft","sm",44.83248,-0.57273,"1-7:17-26","bie","potes2","","Bar consacré aux bières craft. Ouverture non confirmée : appelez avant d’y aller.",""],
 ["Yarra","ch",44.84996,-0.57227,"","","potes1","","",""],
 ["Zig Zag Bar","sm",44.8284,-0.57461,"2-7:16-26","","potes1","","",""],
 ["Zone Rouge","sm",44.82745,-0.56884,"2-7:12-26","","potes1","","",""],
@@ -456,7 +443,7 @@ const eve=()=>{const x=now();return x.t<5?(x.d+5)%7+1:x.d};
 const hh=x=>{x=x%24;const m=Math.round(x%1*60);return Math.floor(x)+'h'+(m?String(m).padStart(2,'0'):'')};
 const off=b=>{if(!b.s)return false;const m=now().mo;return m<b.s[0]||m>b.s[1]};
 const isOpen=b=>{if(off(b))return false;if(!b.h)return null;const x=now(),a=b.h[x.d],y=b.h[(x.d+5)%7+1];return!!(a&&x.t>=a[0]&&x.t<a[1]||y&&y[1]>24&&x.t<y[1]-24)};
-const openOn=(b,d)=>off(b)?false:b.h?!!b.h[d]:b.n==='Le Beau Jeu'&&d===1?false:null;
+const openOn=(b,d)=>off(b)?false:b.h?!!b.h[d]:b.n==='Noub'&&d===1?false:null;
 
 /* Événements datés : base partagée « events » {bar: identifiant ou '' , tag: 'match' pour tous les bars à matchs, title, kind, date, time, note} */
 let EV=[],db=null,dbState='wait';
@@ -469,7 +456,7 @@ const when=e=>{const n=baseDate();return(e.date===n?'Ce soir':e.date===addD(n,1)
 const special=b=>{const n=baseDate(),d=S.when?selDate():'';return EV.find(e=>(d?e.date===d:e.date>=n)&&(e.bar===b.id||e.tag&&b.t.includes(e.tag)&&(d||S.mood===e.tag)))};
 const hasEv=b=>!!special(b)||!!S.when&&!!b.e[day()]||!S.when&&!!b.e[eve()];
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.500l3.200 6.800 7.300.9-5.400 5.100 1.400 7.400L12 18.100l-6.500 3.600 1.400-7.400L1.500 9.200l7.300-.9z"/></svg>';
-let fav=new Set;try{fav=new Set(JSON.parse(localStorage.getItem('zinc-fav')||'[]').map(i=>({thelonious:'18bourbonstreet',iboat:'ublo'})[i]||i))}catch{}
+let fav=new Set;try{fav=new Set(JSON.parse(localStorage.getItem('zinc-fav')||'[]').map(i=>({thelonious:'18bourbonstreet',iboat:'ublo',lebeaujeu:'noub',circus:'flocus'})[i]||i))}catch{}
 const S={mood:'',when:'',tags:[],q:[],p:[],only:false,map:false,ev:false};let lim=40,lastQ='';
 const txt=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase();
 const day=()=>S.when==='now'||!S.when?eve():+S.when;
