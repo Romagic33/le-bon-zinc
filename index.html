@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le bon zinc Bordeaux</title>
+<meta name="description" content="Trouver un bar à Bordeaux selon son envie : entre potes, romantique, match, jeux, quiz, concert. Liste, carte et événements.">
+<meta name="claude:search" content="Annuaire interactif de bars à Bordeaux. On choisit une envie (entre potes, romantique, voir un match, jouer, quiz, fête, concert, vue, karaoké), puis on affine par activité, quartier, budget et jour. Des arches en pierre illustrées servent de boutons d'humeur, sur fond rouge bordeaux. Une carte de la ville montre tous les bars, et un bandeau annonce les événements spéciaux, que l’on peut compléter. Trouveur de bar, guide des sorties, tirage au sort d'un bar.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#21060f);--ink:light-dark(#2b0715,#fbeadf);--soft:light-dark(#6d4552,#d3aeb4);--card:light-dark(#fff,#330b1a);--line:light-dark(#e3cfd4,#5b2436);--wine:#5b0f2c;--stone:#efd9ae;--stone2:#d9bb84;--pop:#ff6f61;--chip:light-dark(#f8ecee,#45132a);--on:light-dark(#5b0f2c,#efd9ae);--onink:light-dark(#fff,#2b0715);--ok:light-dark(#0b6b57,#7fe0c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--wine);color:#fff3e0;padding-top:18px;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:400 21px Caprasimo,Georgia,serif;color:var(--stone)}
+.fav{background:none;border:1.5px solid #b9788c;border-radius:99px;min-height:44px;padding:0 16px;font-weight:600}
+.fav[aria-pressed=true]{background:var(--stone);color:#2b0715;border-color:var(--stone)}
+h1{font-size:clamp(32px,5.4vw,52px);margin-top:20px;max-width:16ch}
+header p{margin:10px 0 20px;max-width:52ch;color:#f3d3d0}
+.arcade{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));background:var(--stone);border-top:10px solid var(--stone2)}
+.arch{border:0;background:none;padding:10px 4px 12px;color:#3a0a1c;font-weight:800;font-size:14.5px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:8px;border-right:2px solid var(--stone2)}
+.arch svg{width:100%;max-width:128px;display:block}
+.arch .in{fill:#3d0a1e;transition:fill .2s}
+.arch:hover .in{fill:#6c1837}
+.arch[aria-pressed=true]{background:#fff3d8}.arch[aria-pressed=true] .in{fill:var(--pop)}
+.arch:focus-visible{outline-offset:-4px}
+.step{height:12px;background:#8d2b4b}
+@media(max-width:1000px){.arcade{grid-template-columns:repeat(5,minmax(0,1fr))}.arch{border-bottom:2px solid var(--stone2)}}
+@media(max-width:560px){.arcade{display:flex;overflow-x:auto;scroll-snap-type:x proximity}.arch{flex:0 0 29%;scroll-snap-align:start;border-bottom:0}}
+</style>
+<header>
+<div class="w">
+<div class="top"><span class="brand">Le bon zinc</span><button class="fav" id="favs" aria-pressed="false">Ma sélection (0)</button></div>
+<h1>Quel bar à Bordeaux ce soir ?</h1>
+<p>Dites l'envie, on vous donne l'adresse. Affinez ensuite par activité, quartier ou budget.</p>
+</div>
+<div class="arcade" id="arcade" role="group" aria-label="Votre envie"></div><div class="step"></div>
+</header>
+
+<style>
+#aff{background:var(--pop);color:#2b0715;padding-block:20px 22px}
+#aff .hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+#aff h2{font-size:28px}#aff .sec{border-color:#2b0715}
+.row2{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px}
+.ti{flex:0 0 min(270px,80vw);scroll-snap-align:start;background:#fff8ea;color:#2b0715;border-radius:14px;display:grid;grid-template-columns:66px minmax(0,1fr)}
+.ti .dt{background:#5b0f2c;color:#fff;border-radius:14px 0 0 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:600;text-align:center;line-height:1.15;padding:6px 2px}
+.ti .dt b{font:400 27px Caprasimo,Georgia,serif}
+.ti .tx{padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:15px;line-height:1.35}.ti strong{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.ti .ac{display:flex;gap:16px;margin-top:auto}.ti button{border:0;background:none;padding:10px 0;min-height:44px;font-weight:800;color:#2b0715;text-decoration:underline #ff6f61 3px;text-underline-offset:4px}
+.sp{background:var(--pop);color:#2b0715;border-radius:9px;padding:8px 11px;font-weight:600;font-size:15px;display:flex;gap:8px;align-items:flex-start}.sp svg{flex:none;width:18px;margin-top:2px}
+#fe{text-align:left;padding:24px}#fe h3{font-size:28px;margin:0 0 14px}#fe label{display:block;font-weight:600;margin-bottom:12px}#fe input,#fe select,#fe textarea{display:block;width:100%;min-height:46px;margin-top:4px;border:1.5px solid #5b0f2c;border-radius:10px;background:#fff;color:#2b0715;padding:8px 12px;font-size:16px}
+#fe .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#fe .row{justify-content:flex-start}#ferr{font-weight:600;color:#8d1230;min-height:1.5em;margin:0}
+dialog{max-height:92vh;overflow:auto;color-scheme:light}
+</style>
+<section id="aff"><div class="w"><div class="hd"><h2>À l’affiche</h2><button class="sec" id="addev">Signaler un événement</button></div><div class="row2" id="affl" tabindex="0" role="group" aria-label="Événements à venir"></div><p id="affn" hidden></p></div></section>
+
+<style>
+main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:32px;padding-block:28px 56px;align-items:start}
+.days{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{min-height:44px;border:1.5px solid var(--line);background:var(--chip);border-radius:99px;padding:0 14px;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.chip:disabled{opacity:.38;cursor:default}
+details.f>summary{font-weight:800;font-size:18px;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+details.f>summary::-webkit-details-marker{display:none}
+details.f>summary::after{content:"Ouvrir";font-size:14px;color:var(--soft);font-weight:600}details.f[open]>summary::after{content:"Fermer"}
+fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:800;padding:0;margin-bottom:8px}
+fieldset div{display:flex;flex-wrap:wrap;gap:6px}
+fieldset .chip{font-size:14px;padding:0 12px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);gap:18px}details.f{border-block:1.5px solid var(--line);padding-block:4px}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar h2{font-size:28px;flex:1 1 220px}
+#q{flex:1 1 200px;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px}
+.go{min-height:46px;border:0;border-radius:12px;background:var(--pop);color:#2b0715;font-weight:800;padding:0 18px}
+.sec{min-height:46px;border:1.5px solid var(--on);border-radius:12px;background:none;font-weight:600;padding:0 14px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.c{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:9px}
+.c h3{font-size:23px;overflow-wrap:anywhere}.c header{all:unset;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.c p{margin:0}.meta{color:var(--soft);font-size:15px}
+.heart{flex:none;width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;border-radius:50%}
+.heart svg{width:25px;fill:none;stroke:var(--on);stroke-width:2;display:block;margin:auto}.heart[aria-pressed=true] svg{fill:var(--pop);stroke:var(--pop)}
+.ev{background:var(--stone);color:#3a0a1c;border-radius:9px;padding:7px 11px;font-weight:600;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:14px;color:var(--soft)}.tags b{color:var(--ink)}
+.st{font-weight:600;font-size:15px}.st.y{color:var(--ok)}
+.foot{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-size:15px}
+.foot a{font-weight:800;color:inherit;text-decoration-color:var(--pop);text-decoration-thickness:3px;text-underline-offset:4px;padding:10px 0}
+.seg{display:flex;border:1.5px solid var(--on);border-radius:12px;overflow:hidden}.seg button{min-height:44px;border:0;background:none;font-weight:800;padding:0 18px}.seg button[aria-pressed=true]{background:var(--on);color:var(--onink)}.seg button:focus-visible{outline-offset:-4px}
+.foot div{display:flex;gap:16px}.foot .lk{border:0;background:none;padding:10px 0;font-weight:800;text-decoration:underline var(--pop) 3px;text-underline-offset:4px}
+#mapbox{position:relative}#map{height:clamp(420px,70vh,720px);border-radius:16px;background:#e9e4dc;z-index:0;font:inherit}
+@media(max-width:560px){#map{height:490px}}
+#all{margin-bottom:12px}
+.pin{display:grid;place-items:center}.pin i{width:24px;height:24px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#5b0f2c;border:3px solid #fff;box-shadow:0 1px 5px #0007}
+.pin.ev1 i{background:#ff6f61}.pin span{position:absolute;left:33px;top:5px;white-space:nowrap;background:#fff;color:#2b0715;border-radius:6px;padding:1px 7px;font-weight:600;font-size:13px;box-shadow:0 1px 4px #0005;display:none}
+.pin svg{position:absolute;left:8px;top:7px;width:14px;color:#2b0715}.grp.gs{background:#ff6f61;color:#2b0715}
+.near .pin span{display:block}.leaflet-marker-icon:focus-visible{outline:3px solid #ff6f61}
+.grp{display:grid;place-items:center;border-radius:50%;background:#5b0f2c;color:#fff;border:3px solid #fff;box-shadow:0 1px 6px #0007;font-weight:800;font-size:16px}
+.leaflet-popup-content-wrapper{border-radius:14px;color:#2b0715;background:#fff}.leaflet-popup-content{margin:16px;font-size:15px;line-height:1.45}.leaflet-popup-content h3{font-size:21px;margin-right:12px}.leaflet-popup-content p{margin:5px 0}.leaflet-popup-content a.it{font-weight:800;color:#5b0f2c;display:inline-block;padding:8px 0}.leaflet-popup-content .ev{display:block}
+.leaflet-container .leaflet-control-attribution{font-size:13px}
+#mnote{margin:10px 0 0;color:var(--soft);font-size:14px}
+#more{grid-column:1/-1}
+.empty{grid-column:1/-1;padding:36px 20px;background:var(--chip);border-radius:16px;text-align:center}
+dialog{border:0;border-radius:22px;padding:0;width:min(440px,92vw);background:var(--stone);color:#3a0a1c}
+dialog::backdrop{background:#21060fcc}
+dialog>div{padding:28px;text-align:center}dialog h3{font-size:38px;margin:8px 0 10px;overflow-wrap:anywhere}dialog p{margin:0 0 10px}
+dialog .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}dialog a.go{display:flex;align-items:center;text-decoration:none}dialog .sec{border-color:#5b0f2c}
+</style>
+<main class="w">
+<div class="days" id="days" role="group" aria-label="Quand"></div>
+<details class="f" id="filters"><summary><span id="ftitle">Critères</span></summary><div id="groups"></div><button class="sec" id="reset">Tout effacer</button></details>
+<section aria-live="polite">
+<div class="bar"><h2 id="count"></h2><div class="seg" role="group" aria-label="Affichage"><button id="vlist" aria-pressed="true">Liste</button><button id="vmap" aria-pressed="false">Carte</button></div><input id="q" type="search" placeholder="Nom, rue, mot-clé" aria-label="Rechercher un bar"><button class="go" id="pick">Choisis pour nous</button><button class="sec" id="copy">Copier la liste</button></div>
+<div id="list"></div>
+<div id="mapbox" hidden><button class="sec" id="all">Voir tous les bars</button><div id="map" role="region" aria-label="Carte des bars"></div><p id="mnote">Un rond chiffré regroupe plusieurs bars : touchez-le pour zoomer. Un repère corail a une soirée prévue, une étoile signale un événement spécial.</p></div>
+</section>
+</main>
+<dialog id="dev" aria-label="Signaler un événement"><form id="fe" method="dialog" autocomplete="off"><h3 id="fet">Signaler un événement</h3>
+<label>Bar<input id="e-bar" list="e-bars" required placeholder="Commencez à taper le nom"></label><datalist id="e-bars"></datalist>
+<label>Quoi ?<input id="e-title" required maxlength="80" placeholder="Soirée années 80, concert, tournoi"></label>
+<label>Genre<select id="e-kind"><option>Concert</option><option>Soirée à thème</option><option>Quiz ou blind test</option><option>Match</option><option>Karaoké</option><option>Humour</option><option>Dégustation</option><option>Autre</option></select></label>
+<div class="two"><label>Date<input id="e-date" type="date" required></label><label>Heure<input id="e-time" type="time"></label></div>
+<label>Détails (facultatif)<textarea id="e-note" rows="2" maxlength="200"></textarea></label>
+<p id="ferr" role="alert"></p>
+<div class="row"><button class="go" type="submit" id="e-ok">Enregistrer</button><button class="sec" type="button" id="e-no">Annuler</button><button class="sec" type="button" id="e-del" hidden>Supprimer</button></div></form></dialog>
+<dialog id="dlg" aria-label="Bar tiré au sort"><div id="dbody"></div></dialog>
+
+<style>
+footer{background:var(--wine);color:#f3d3d0;padding-block:30px}footer p{max-width:75ch;margin:0 0 10px;font-size:15px}footer strong{color:#fff3e0}
+</style>
+<footer><div class="w">
+<p><strong>À vérifier avant de partir.</strong> Adresses, horaires et soirées viennent de guides et sites publics consultés le 1er janvier 2027. Ils changent souvent, surtout les jours fériés : un coup de fil évite les surprises.</p>
+<p>Le classement par envie et le budget (€ à €€€) sont des appréciations indicatives, pas des avis de clients.</p>
+<p>L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>
+<p>Fond de carte et adresses : IGN, Géoplateforme, et Base Adresse Nationale. Une grande partie des bars vient d’OpenStreetMap, © les contributeurs d’OpenStreetMap, licence ODbL ; certains ont pu fermer ou changer de nom.</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const Y='#efd9ae',W='#fff8ea',R='#c22f4e',B='#8fd0d8',G='#ffc25c';
+const mug=(x,r)=>`<g transform="translate(${x} 62) rotate(${r})"><path d="M11-9h9v20h-9" fill="none" stroke="${W}" stroke-width="5"/><rect x="-12" y="-16" width="25" height="34" rx="3" fill="${G}"/><path d="M-14-14q0-9 8-8 4-6 10-1 11-2 10 9z" fill="${W}"/><path d="M-5-6v17M4-6v17" stroke="#d98f28" stroke-width="3"/></g>`;
+const glass=x=>`<g transform="translate(${x} 0)"><path d="M-10 46h20q1 20-10 20t-10-20z" fill="${W}"/><path d="M-9 53h18q-1 12-9 12t-9-12z" fill="${R}"/><path d="M0 65v20M-8 86H8" stroke="${W}" stroke-width="3"/></g>`;
+// envies : clé, libellé, titre des résultats, dessin
+const M=[
+['potes','Entre potes','pour une soirée entre potes',mug(33,12)+`<g transform="translate(100 0) scale(-1 1)">${mug(33,12)}</g><path d="M50 24v9M39 27l4 7M61 27l-4 7" stroke="${W}" stroke-width="3"/>`],
+['date','Romantique','pour un tête-à-tête',glass(27)+glass(73)+`<path d="M50 31q9 11 0 17-9-6 0-17z" fill="${G}"/><rect x="45" y="50" width="10" height="30" fill="${W}"/><rect x="38" y="80" width="24" height="7" rx="3" fill="${Y}"/>`],
+['match','Voir un match','pour voir un match',`<rect x="17" y="32" width="66" height="44" rx="4" fill="${W}"/><rect x="21" y="36" width="58" height="36" fill="#3f9a62"/><path d="M50 36v36M21 54h58" stroke="${W}" stroke-width="1.5"/><ellipse cx="50" cy="54" rx="15" ry="9.500" transform="rotate(-28 50 54)" fill="#a4512a"/><path d="M43 58l14-8M47 52l3 5M51 50l3 5" stroke="${W}" stroke-width="2"/><path d="M36 86h28M50 76v10" stroke="${W}" stroke-width="4"/>`],
+['jeux','Jouer','pour jouer',`<g transform="rotate(-10 37 62)"><rect x="20" y="45" width="34" height="34" rx="6" fill="${W}"/><g fill="${R}"><circle cx="29" cy="54" r="3.500"/><circle cx="45" cy="54" r="3.500"/><circle cx="37" cy="62" r="3.500"/><circle cx="29" cy="70" r="3.500"/><circle cx="45" cy="70" r="3.500"/></g></g><circle cx="70" cy="45" r="9" fill="${B}"/><path d="M70 50q3 20 13 36H57q10-16 13-36z" fill="${B}"/><path d="M70 50q3 20 13 36H70z" fill="#5faab5"/>`],
+['quiz','Quiz et blind test','pour un quiz ou un blind test',`<path d="M22 70h56l5 17H17z" fill="${Y}"/><path d="M26 70q0-25 24-25t24 25z" fill="${R}"/><path d="M33 63q3-11 13-13" stroke="#ff9d9d" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 26v10M30 32l6 8M70 32l-6 8" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`],
+['fete','Faire la fête','pour faire la fête',`<path d="M50 10v20" stroke="${W}" stroke-width="2"/><circle cx="50" cy="54" r="25" fill="${B}"/><path d="M50 29a25 25 0 0 1 0 50q17-25 0-50z" fill="#5faab5"/><path d="M27 45h46M25 54h50M27 63h46M50 29v50M50 29q-22 25 0 50M50 29q22 25 0 50" stroke="${W}" stroke-width="1.600" fill="none"/><path d="M22 27l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM80 74l1.500 5 5 1.500-5 1.500-1.500 5-1.500-5-5-1.500 5-1.500z" fill="${G}"/>`],
+['live','Écouter un concert','pour écouter du live',`<g transform="rotate(32 50 56)"><rect x="46.500" y="14" width="7" height="40" fill="#7c3b22"/><rect x="44" y="9" width="12" height="11" rx="2" fill="${Y}"/><path d="M50 46q14 0 12 11 9 5 6 17-3 12-18 12t-18-12q-3-12 6-17-2-11 12-11z" fill="${G}"/><circle cx="50" cy="63" r="6" fill="#7c3b22"/><path d="M48.500 18v58M51.500 18v58" stroke="${W}"/><path d="M42 77h16" stroke="#7c3b22" stroke-width="4"/></g>`],
+['calme','Papoter tranquille','pour papoter au calme',`<path d="M26 56q0-22 24-22t24 22v16H26z" fill="${R}"/><rect x="17" y="53" width="15" height="28" rx="7" fill="#e25a72"/><rect x="68" y="53" width="15" height="28" rx="7" fill="#e25a72"/><rect x="31" y="64" width="38" height="17" rx="4" fill="#e25a72"/><path d="M26 81v7M74 81v7" stroke="${Y}" stroke-width="5"/>`],
+['vue','Un verre avec vue','pour un verre avec vue',`<circle cx="64" cy="42" r="13" fill="${G}"/><path d="M12 72h14V60h9V46l4-9 4 9v14h9v12h9V62l6-7 6 7v10h15v18H12z" fill="${Y}"/><path d="M12 80q10-5 19 0t19 0 19 0 19 0v12H12z" fill="${B}"/>`],
+['chanter','Chanter','pour chanter',`<g transform="rotate(35 50 55)"><circle cx="50" cy="35" r="15" fill="${W}"/><path d="M36 31h28M36 39h28M44 21v28M56 21v28" stroke="#b9a58d" stroke-width="2"/><rect x="38" y="47" width="24" height="7" rx="2" fill="${G}"/><path d="M41 54h18l-4 36H45z" fill="${R}"/></g>`]];
+const T={soc:'Jeux de société',fle:'Fléchettes',bil:'Billard',bab:'Baby-foot',pet:'Pétanque',golf:'Mini-golf',bow:'Bowling',quiz:'Quiz',blind:'Blind test',kar:'Karaoké',live:'Concerts',dj:'DJ et danse',match:'Matchs sur écran',hum:'Stand-up',ck:'Cocktails',vin:'Vins',bie:'Bières',rhum:'Rhums',mange:'À manger',ter:'Terrasse',vue:'Rooftop ou vue',cache:'Bar caché',cosy:'Cosy'};
+const Q={sp:'Saint-Pierre et centre',gb:'Gambetta et Mériadeck',qu:'Quinconces',ch:'Chartrons',ba:'Bassins à flot et Bacalan',sm:'Saint-Michel et Victoire',pa:'Gare et Paludate',rd:'Rive droite',ou:'Saint-Seurin et ouest'};
+const GR=[['Jouer','soc fle bil bab pet golf bow'],['Au programme','quiz blind kar live dj match hum'],['Boire et manger','ck vin bie rhum mange'],['Le cadre','ter vue cache cosy']];
+const D=['','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+/* position = nom : [latitude, longitude, 1 si approximative] */
+const POS={"Lila and the Barber":[44.839636,-0.581974],"Gagnant Gagnant":[44.858339,-0.558302],"Le Beau Jeu":[44.839174,-0.568989],"Circus":[44.868339,-0.563605],"La Muse Café":[44.813989,-0.556188],"Bocce Saint-Paul":[44.836526,-0.570217],"Effet Mer":[44.871216,-0.562205],"The Houses of Parliament":[44.840597,-0.573013],"HMS Victory":[44.83216,-0.572696],"The Charles Dickens":[44.840032,-0.569263],"The Connemara":[44.838437,-0.581473],"Delirium Café":[44.867252,-0.56172],"Le Balthazar":[44.83243,-0.571089],"The Red Lion":[44.841279,-0.558579],"Le Singe Vert":[44.834055,-0.563141],"Rockwood":[44.843676,-0.570733],"Papi Peyo":[44.864481,-0.557488],"Fire Walk":[44.850746,-0.57159],"L’Engrenage":[44.841171,-0.581879],"Magasin Général":[44.849528,-0.561474],"BAM Karaoke Box":[44.851395,-0.573678],"La Tencha":[44.833554,-0.562473],"Pulp":[44.832389,-0.565261],"18 Bourbon Street":[44.860055,-0.556874],"L’Apollo":[44.837252,-0.571658],"Le Fiacre":[44.837685,-0.57553],"L’Avant-Scène":[44.828229,-0.56857],"The Black Cat":[44.83175,-0.577051],"La Guinguette Chez Alriq":[44.8493,-0.5635,1],"Symbiose":[44.849025,-0.570748],"Point Rouge":[44.83098,-0.558315],"Le Froufrou":[44.836296,-0.57606],"Code 23":[44.838811,-0.573235],"Bar de l’Hôtel de Sèze":[44.844655,-0.576388],"Le Bar à Vin":[44.843703,-0.574723],"L’Ampélo":[44.843873,-0.574986],"Le Métropolitain":[44.837829,-0.571196],"Aux Quatre Coins du Vin":[44.839795,-0.570913],"Le Rooftop du Grand Hôtel":[44.842365,-0.57474],"Gina":[44.863365,-0.551254,1],"Mama Shelter":[44.839873,-0.57746,1],"Le Tchanqué":[44.84982,-0.570336,1],"Rooftop Dock G6":[44.864676,-0.558659],"La Belle en Folie":[44.841599,-0.562135],"L’Estacade":[44.8434,-0.5645,1],"Vintage Bar":[44.835776,-0.571439],"Vintage Café":[44.839071,-0.568363],"Wash Bar":[44.837365,-0.567526],"Le Globetrotter":[44.831813,-0.569666]};
+/* Un bar = nom | quartier | adresse | budget 1-3 | tags | envies (note 1-3) | horaires "jours:ouverture-fermeture" (1=lundi, 26=2h du matin) | description | soirées {jour:texte} | note | saison [mois début, mois fin] */
+const old='Horaires relevés en 2022, à confirmer';
+const RAW=[
+['Lila and the Barber','gb','14 rue Saint-Sernin',1,'soc quiz blind mange','jeux3 quiz3 potes2 calme2 date1','1-2:17-23;3-5:17-24;6:15-24;7:11-22','Café ludique avec des centaines de jeux en accès libre et une animation différente selon le jour. Tournoi de belote le premier lundi du mois.',{2:'Soirée blind test',3:'Soirée quiz à thème'},old],
+['Gagnant Gagnant','ch','39 quai de Bacalan',1,'soc quiz ter mange','jeux3 quiz2 potes3 calme2','2-5:17-24;6:15-24;7:15-22','Plus de 700 jeux de société dans une grande salle lumineuse, décor inspiré du bassin d’Arcachon. Quiz réguliers.'],
+['Le Beau Jeu','sp','22 rue du Chai des Farines',1,'soc cosy','jeux3 potes2 calme2 date1','','Bar à jeux de société où les trois gérants conseillent et expliquent les règles.',{},'Ouvert du mardi au dimanche'],
+['Circus','ba','75-83 quai Virginie Hériot',2,'golf fle ck mange ter dj','jeux3 potes3 fete2 date1','','Mini-golf 9 trous, fléchettes connectées et shuffleboard sous un décor de chapiteau. Terrasse au bord de l’eau.'],
+['La Muse Café','pa','10 rue Brascassat',1,'soc mange','jeux3 potes2 calme2','4-6:19-26','Environ 1 500 jeux et une cuisine familiale. Le bar à jeux tourne du jeudi au samedi soir.',{},old],
+['Bocce Saint-Paul','sp','31 rue Bouquière',2,'pet mange','jeux2 potes2 date1','1-6:19-22.5;7:19-22','Une pizzeria avec deux terrains de pétanque en intérieur, pour jouer même sous la pluie.',{},old],
+['Effet Mer','ba','280 boulevard Alfred Daney',1,'pet ter','jeux2 potes2','1-7:17-25','Boulodrome, avec des tournois de pétanque et de mölkky.',{},old],
+['The Houses of Parliament','sp','11 rue du Parlement Sainte-Catherine',1,'quiz bil fle match live bie','quiz3 match3 potes3 jeux2 fete2','1-5:16-26;6:11.5-26;7:15-26','Pub anglais historique : sport en direct, billard et fléchettes interactives.',{3:'Scène ouverte',7:'Le grand quiz du dimanche'}],
+['HMS Victory','sm','3 place du Général-Sarrail',1,'match bil fle ter bie ck','match3 potes3 jeux2','1:15-25;2-5:15-26;6:13.5-26;7:13.5-24','Grand pub anglais sur deux étages. Les matchs sont projetés en grand sur le mur du fond.'],
+['The Charles Dickens','sp','9 quai de la Douane',1,'match quiz ter bie mange','match3 quiz2 potes2','1:15-25;2-7:15-26','Pub british face à la Garonne, avec terrasse, matchs et soirées quiz (jour à demander au bar).'],
+['The Connemara','gb','14-18 cours d’Albret',1,'match live bie mange kar','match3 live2 potes3 chanter1','1-3:11.5-24;4:11.5-25;5-6:11.5-26;7:15-24','Pub irlandais bondé les soirs de foot et de rugby. Burgers, fish and chips, musique traditionnelle et scènes ouvertes.',{3:'Salsa avec musiciens'}],
+['Delirium Café','ba','30 quai Virginie Hériot',1,'match dj bie mange','match3 potes3 fete2','1-7:16-26','Une cinquantaine de bières à la pression, écran géant et soirées dansantes. Happy hour de 16h à 20h.'],
+['Le Balthazar','sm','8 rue des Augustins',1,'match bab fle dj bie','match2 potes3 fete2 jeux1','1-7:16-26','Baby-foot, fléchettes, matchs et soirées dansantes. Happy hour de 16h à 20h.'],
+['The Red Lion','rd','18 avenue Thiers',1,'match bie','match2 potes2','','Le pub anglais de la rive droite, pour voir les matchs sans traverser le pont.',{},'Ouvre à 16h tous les jours'],
+['Le Singe Vert','sm','14 quai de la Monnaie',1,'match bab bie','match2 potes3 fete2 jeux1','1:16-24;2-6:16-26;7:16-24','Pub sportif coloré sur les quais, avec baby-foot et shooters maison.'],
+['Rockwood','qu','4 quai Louis XVIII',1,'match fle bil bie vue mange','match2 potes2 jeux2 vue1','1-5:16-26;6-7:15-26','Vue sur les quais, belle cave à gins et 20 bières à la pression. Fléchettes et billard.'],
+['Papi Peyo','ba','65 quai Lawton',1,'match live dj bie','fete3 match2 live2 potes3','1-7:16-26','Ambiance basque : bandas, concerts, DJ et matchs. Happy hour de 16h à 20h.'],
+['Fire Walk','ch','28 rue Latour',1,'bil ck bie','potes2 jeux1','1:18-24.5;2-6:18-26;7:18-22','Bar à bières et cocktails avec billard et soirées à thème.'],
+['L’Engrenage','gb','8 rue Castelnau-d’Auros',1,'hum bie','potes2 date1','1-7:16-26','Vingt bières à la pression et un comedy club deux soirs par semaine.',{2:'Comedy club',3:'Comedy club'}],
+['Magasin Général','rd','87 quai des Queyries',1,'quiz blind bie mange ter','quiz3 potes2 calme1','','Le grand lieu de l’écosystème Darwin. Quiz pour tous niveaux et blind test le jeudi.',{4:'Quiz et blind test à 19h30'}],
+['BAM Karaoke Box','ch','36 rue Cornac',2,'kar blind ck mange','chanter3 potes3 fete2 quiz1','1:18-24;2-5:18-25.5;6-7:14.5-25.5','Sept salons de karaoké privés, de 2 à 15 personnes, et un bar à cocktails végétalisé.',{},'Salon à réserver'],
+['La Tencha','sm','22 quai de la Monnaie',1,'kar dj ck','fete3 chanter2 potes2','','Bar très festif près de Saint-Michel, répertorié parmi les bars karaoké de la ville.'],
+['Pulp','sm','30 rue des Vignes',1,'live dj ter mange','live3 fete2 potes2 date1','2-6:18-26','Jazz, funk, reggae, rock ou hip-hop, puis DJ. Un patio végétalisé se cache au fond.',{2:'Concert',3:'Concert',4:'Concert',5:'Concert puis DJ',6:'Concert puis DJ'}],
+['18 Bourbon Street','ch','18 rue Bourbon',2,'live hum mange cosy','live3 date2 potes1','','L’ancien Thélonious, scène jazz des Chartrons, a changé de nom : concerts jazz, soul, blues ou rock, et stand-up.',{1:'Comedy club',4:'Concert',6:'Concert'},'Soirées à partir de 19h30'],
+['L’Apollo','sp','19 place Fernand-Lafargue',1,'dj live ter','fete2 potes2 live1','1-6:11.5-26','Une institution depuis 1997, à l’âme funk et soul.'],
+['Le Fiacre','sp','42 rue de Cheverus',1,'live dj','live2 fete3','1-7:15.5-26','Rock, électro, house, techno et musiques du monde, tous les soirs de la semaine.'],
+['L’Avant-Scène','sm','42 cours de l’Yser',1,'live','live3 potes1','2-6:17.5-25.5','Scènes indépendantes, rock et pop sombre.'],
+['The Black Cat','sm','37 cours Aristide-Briand',1,'live bie','live2 potes2 fete1','2-3:18-25;4-6:18-26;7:18-25','Pub rock, alternatif et underground à deux pas de la Victoire.'],
+['La Guinguette Chez Alriq','rd','Port Bastide, quai des Queyries',1,'live pet soc ter mange vue','live3 potes3 date2 vue2 fete2 jeux1','','Concerts, tapas et pétanque au bord de la Garonne.',{},'',[5,9]],
+['Symbiose','ch','4 quai des Chartrons',2,'cache ck cosy mange','date3 calme2','2-6:18-25.5','Poussez la vieille horloge comtoise au fond du restaurant : derrière, un bar intimiste aux cocktails inventifs.'],
+['Point Rouge','pa','1 quai de Paludate',3,'cache ck mange cosy','date3 calme2','1-6:18-26','Plus de 100 cocktails sous les voûtes du château Descas, dans des canapés en cuir.'],
+['Le Froufrou','sp','3 bis rue du Hâ',2,'cache ck cosy','date3 calme3','2-6:19-24','Cocktail club de 40 places assises, tons chauds et esprit années 20.'],
+['Code 23','sp','27 rue Arnaud-Miqueu',3,'live ck mange cosy cache','date3 live2 calme1','3-7:19-26','Cocktails et jazz dans un ancien couvent, entre bar en marbre et canapés Chesterfield.',{4:'Jazz live',5:'Jazz live',6:'Soirée à thème'}],
+['Bar de l’Hôtel de Sèze','qu','23 allées de Tourny',3,'ck vin cosy mange','date2 calme3','1-7:14-24','Le bar feutré d’un hôtel particulier du XVIIIe siècle, pour s’entendre parler.'],
+['Le Bar à Vin','qu','3 cours du 30-Juillet',1,'vin cosy mange','date2 calme3','','Les vins de Bordeaux au verre, dans la Maison du Vin.'],
+['L’Ampélo','qu','3 rue Gobineau',2,'vin mange','date2 calme2','','Grande cave de 600 références, à boire sur place avec de quoi grignoter.'],
+['Le Métropolitain','sp','49 cours d’Alsace-et-Lorraine',2,'vin bie mange cosy','date2 calme2 potes1','3-6:18-24;7:18-23','Bar à vin qui garde aussi une trentaine de bières pour les indécis.'],
+['Aux Quatre Coins du Vin','sp','8 rue de la Devise',2,'vin mange','date2 calme2 potes1','1-2:18-24;3-6:18-25','Une carte magnétique, des distributeurs, et l’on goûte de grands vins à petites doses.'],
+['Le Rooftop du Grand Hôtel','qu','2-5 place de la Comédie',3,'vue ck mange','vue3 date3','','Vue à 360° face au Grand Théâtre. Salon à champagne chauffé en hiver, cocktails à 19 €.',{},'Sans réservation'],
+['Gina','ba','Place des Millésimes, 9e étage',2,'vue ck mange','vue3 date3','','Rooftop italien élégant au bord de la Garonne. Cocktails de 14 à 16 €.'],
+['Mama Shelter','gb','19 rue Poquelin-Molière',2,'vue ck mange dj bab ter','vue3 potes2 fete2 date1 jeux1','','Rooftop coloré à 360°, cocktails de 12 à 14 €.',{4:'DJ set',5:'DJ set',6:'DJ set'},'Terrasse du toit surtout d’avril à octobre, bar intérieur le reste de l’année'],
+['Le Tchanqué','ch','18 parvis des Chartrons, 7e étage',2,'vue ck mange live','vue3 date2 potes1','','Rooftop esprit côte Ouest, fruits de mer et musique live. Cocktails de 13 à 16 €.'],
+['Rooftop Dock G6','ba','63 rue Lucien-Faure, 5e étage',2,'vue ck mange pet ter','vue3 jeux2 potes2','','Putting et pétanque sur le toit, avec vue sur les Bassins à flot et la Cité du Vin.',{},'En plein air, à vérifier en hiver'],
+['La Belle en Folie','rd','7 quai des Queyries, 2e étage',3,'vue ck mange dj ter','vue2 fete2 date2','','Vue sur la Garonne, ambiance animée et DJ le week-end. Cocktails de 14 à 17 €.'],
+['L’Estacade','rd','Quai des Queyries',2,'vue vin ck mange ter','vue2 date3 calme2','','Sur pilotis face aux quais, avec plus de 100 vins. Cocktails de 8 à 10 €.'],
+['Vintage Bar','sp','45 rue Saint-James',1,'rhum bie ck mange','potes2 calme1','1-7:16-26','Rhumerie de quartier au pied de la Grosse Cloche. Happy hour de 16h à 20h.'],
+['Vintage Café','sp','19 quai Richelieu',1,'ter bie mange','potes2 calme1','1-4:16-26;5-7:15-26','Grande terrasse sur les quais et cuisine jusqu’à minuit.'],
+['Wash Bar','sp','39 rue Ausone',1,'bab bie mange','potes2 calme2 jeux1','','On lance sa machine, on joue au baby-foot : un bar qui est aussi une laverie.'],
+['Le Globetrotter','sm','76 rue Leyteire',1,'bie','potes2 calme1','2-3:16-24;4-6:16-26;7:16-24','Un pays différent chaque mois, avec soirées à thème et tombolas.']
+];
+/* Relevé OpenStreetMap : nom, quartier, lat, lon, horaires, tags, envies, adresse, description, soirée. Budget et détails absents = non renseignés. */
+const OSM=[
+["ACC, A Cocktail Collective","sp",44.83909,-0.57075,"","ck","date2 potes1","19 rue des Bahutiers","Bar à cocktails du vieux centre.",""],
+["A2","ch",44.85441,-0.56917,"","","potes1","","",""],
+["Absolem","sp",44.83945,-0.56932,"2:17.5-24;3:17.5-25;4-6:17.5-26","","potes1","","",""],
+["Adiu","sm",44.83599,-0.56662,"3-5:17-26;6:16-26","","potes1","","",""],
+["Alaïa Surf Café","rd",44.84259,-0.56316,"1-2:8.5-22;3:8.5-23;4-5:8.5-26;6:10-26;7:10-22","","potes1","","",""],
+["Ambrosia","sp",44.83885,-0.56872,"2-6:17-26","ck mange vin bie","date2 potes1","32 rue du Chai des Farines","Cocktails créatifs, tapas et boissons produites en France.",""],
+["Apothek","ch",44.85247,-0.57056,"2-6:19-26","ck cache","date3","96 rue Notre-Dame","Bar à cocktails discret des Chartrons.",""],
+["ArChie","sp",44.83721,-0.57096,"","","potes1","","",""],
+["Aube","sp",44.83908,-0.57107,"2-5:17.5-23;6:16.5-23","","potes1","","",""],
+["Aux P’tits Comptoirs","ch",44.85237,-0.574,"2:17-23;3-5:8.5-26;6:9-26;7:9-15","","potes1","","",""],
+["Avant Comptoir du Palais","sp",44.8385,-0.56895,"1-7:12-23","","potes1","","",""],
+["Azimut","ba",44.88633,-0.54105,"","bie","potes2","","La taproom de la brasserie bordelaise Azimut.",""],
+["Bad Mother Fucker Pub","sm",44.82985,-0.57307,"1-6:15-26;7:17-26","bil bie","potes2 jeux1","","Pub avec billard, près de la Victoire.",""],
+["Bar Casa Bordeaux","gb",44.84126,-0.57792,"1-7:18-24.5","","potes1","","",""],
+["Bar Cave de Bacalan","ba",44.87344,-0.54923,"2-7:8-22","vin","calme1 potes1","","",""],
+["Bar de la Marine","qu",44.84542,-0.57855,"1-2:7-19.5;3:7-14;4-5:7-19.5;6-7:8-13","","potes1","","",""],
+["Bar du Chalet","sp",44.83731,-0.57186,"","","potes1","","",""],
+["Bar Jeux Barjo","sp",44.8365,-0.57143,"2-5:17-24;6:14-24;7:14-22","soc","jeux3 potes2 calme1","","Bar à jeux près de la Grosse Cloche.",""],
+["Le Mustang","ou",44.82195,-0.59405,"1-6:6.5-20","","potes1","","",""],
+["Bar Maravilhas Chez Lima","sm",44.82686,-0.5694,"","","potes1","","",""],
+["Bar Sauvageau","sm",44.83346,-0.56492,"","","potes1","","",""],
+["Bar Tabac PMU","ch",44.86023,-0.57633,"","","potes1","","",""],
+["Baron Samedi","sm",44.8356,-0.56783,"","","potes1","","",""],
+["Barracuda","sm",44.8301,-0.57228,"2-6:20-26","","potes1","","",""],
+["Barysphere","ou",44.81997,-0.59717,"2-5:18-25","","potes1","","",""],
+["Beer Box","sm",44.83385,-0.56556,"","bie","potes2","","",""],
+["Belga Bar","qu",44.84352,-0.57073,"","bie","potes2","","",""],
+["BG Infinity","sm",44.82556,-0.56992,"","","potes1","","",""],
+["Bichette","ba",44.86291,-0.55132,"","","potes1","","",""],
+["Bistrot du Fromager Chartrons","ch",44.85323,-0.56744,"","mange","calme1 potes1","","",""],
+["Bistrot du Fromager Centre","sp",44.84064,-0.57252,"","mange","calme1 potes1","","",""],
+["BlackRock Pub","pa",44.82795,-0.55929,"","bie","potes2","","",""],
+["Blonde Venus","ba",44.86659,-0.55955,"","live dj","fete2 live2","","Lieu de fête et de concerts des Bassins à flot.",""],
+["Blouge","sp",44.84092,-0.57129,"2-6:15-24","vin","calme1 date1","","",""],
+["Bobette","ou",44.84997,-0.58532,"1-6:16.5-24;7:11.5-16.5","","potes1","","",""],
+["El Bodegon","sm",44.83027,-0.57265,"1-6:7-26","kar bil bie","potes3 fete2 chanter2 jeux1","14 place de la Victoire","Bar étudiant à petits prix, avec billard et soirée karaoké.","3:Karaoké"],
+["Bordeaux Beer Factory","ch",44.85501,-0.57068,"","bie","potes2","","",""],
+["Bowling de Mériadeck","gb",44.83696,-0.58786,"","bow","jeux3 potes2","","Le bar du bowling, au centre-ville.",""],
+["Brasserie Les Halles","sm",44.83127,-0.5672,"","mange","potes1","","",""],
+["Buster","sp",44.83476,-0.57745,"","","potes1","","",""],
+["Buvette des Quais","sm",44.8353,-0.56471,"","ter","potes1","","",""],
+["Café Brandenburg","ba",44.87499,-0.54566,"","","potes1","","",""],
+["Café Brun","sp",44.84132,-0.57282,"","bie","potes2","","",""],
+["Café de Minuit","qu",44.84341,-0.57781,"1-7:8-24","","potes1","","",""],
+["Café Oz","ba",44.86288,-0.55485,"1-5:12-26;6-7:17-26","","potes2 fete1","","Bar d’inspiration australienne, près de la Cité du Vin.",""],
+["Calabash","sm",44.82694,-0.57052,"2-3:19-24;4-6:19-26","","potes1","","",""],
+["Calle Ocho","sp",44.84079,-0.57343,"1-6:17-25.75","dj rhum ck","fete3 potes2","24 rue des Piliers-de-Tutelle","Bar cubain pour danser salsa, bachata, merengue ou reggaeton.",""],
+["Cambridge Arms","ch",44.85279,-0.57286,"1-7:10.5-26","bie","potes2","27 rue Rode","",""],
+["CaraïBeers","sp",44.83581,-0.573,"","bie","potes1","","",""],
+["Carmen","sm",44.83416,-0.56331,"","","potes1","","",""],
+["Carnaval Café","pa",44.82599,-0.54853,"1-6:8-26","","potes1","","",""],
+["Casey’s Pub","gb",44.84091,-0.58182,"","bie","potes2","","",""],
+["Cave de la Gironde","sm",44.83254,-0.57445,"","vin","calme1","","",""],
+["Cépages et Fromages","sp",44.84096,-0.57362,"","vin mange","date1 calme2","","Vins et fromages, comme son nom l’indique.",""],
+["Chantilly","sp",44.83837,-0.57669,"","","potes1","","",""],
+["Chez Fred","sp",44.83839,-0.5696,"","","potes1","","",""],
+["Chez le Pépère","gb",44.8405,-0.58222,"2-6:17-25","","potes1","","",""],
+["Chez Marcel et Lilly","sp",44.83957,-0.56924,"","","potes1","","",""],
+["Chez Paulo","sm",44.83571,-0.56516,"","","potes1","","",""],
+["Clochette et Fourchette","sm",44.83492,-0.56477,"2-6:17-22","mange","calme1 date1","","",""],
+["Cocagne","ou",44.83134,-0.59356,"4-5:17-22;6:18.5-23","","potes1","","",""],
+["Complan Terra","sp",44.83719,-0.57139,"1-6:12-23.5","","potes1","","",""],
+["Comptoir Jacmé","sm",44.83606,-0.56654,"","","potes1","","",""],
+["Connor’s Australian Sports Bar","sp",44.84221,-0.57171,"1:16-23.75;2-5:16-26;6:14-25.75;7:14-23.75","match bie","match3 potes2","","Bar sportif australien en plein centre.",""],
+["CoolDown","ou",44.82151,-0.58247,"","","potes1","","",""],
+["De Part et d’Autre","gb",44.8385,-0.5794,"2:10-18;3-4:10-24;5-6:10-26","","potes1","","",""],
+["Dick Turpin’s","sp",44.83788,-0.57482,"1-6:16-26;7:18-24","bie","potes2 calme1","72 rue du Loup","Petit pub anglais sans prétention, l’un des plus anciens de la ville.",""],
+["El Pata Negra","sp",44.83912,-0.56979,"","mange","potes1","","",""],
+["Fainà","sp",44.83728,-0.57199,"1-7:8-26","","potes1","","",""],
+["Finger Mood","ch",44.85533,-0.56465,"","","potes1","","",""],
+["Flocus","ba",44.86819,-0.56375,"","","potes1","","",""],
+["Galipette","sm",44.83588,-0.5693,"1-7:17-26","","potes1","","",""],
+["Golden Apple","ch",44.85457,-0.56979,"","match fle bie mange","match2 potes2 jeux1","46 rue Borie","Pub des Chartrons avec fléchettes et matchs à l’écran.",""],
+["Grand Bar Castan","sp",44.84033,-0.56951,"1-7:11-26","mange ter","calme2 date1","2 quai de la Douane","Café historique des quais, connu pour son décor de rocaille.",""],
+["Grand Popo","sm",44.83372,-0.56539,"","","potes1","","",""],
+["Hecto","rd",44.83577,-0.55161,"1-7:17-24","","potes1","","",""],
+["Hydrophobie","ch",44.85997,-0.55688,"","","potes1","","",""],
+["Ublo","ba",44.86594,-0.55915,"","live dj vue","fete3 live2","","Le ferry des Bassins à flot, ex-I.Boat : soirées club, et concerts annoncés de retour en janvier 2027. Réouverture récente, à vérifier.",""],
+["Il Teatro","sm",44.83229,-0.56719,"","","potes1","","",""],
+["Il Vicolo Rosso","gb",44.83933,-0.58184,"1-4:10-19;5:10-22.5","","potes1","","",""],
+["Inglorious Bar Star","sm",44.82914,-0.5635,"1-3:10.5-16;4:10.5-24;5:10.5-26","","potes1","","",""],
+["Jamboree Shooters","sp",44.83968,-0.57194,"2-7:21-26","ck","fete2 potes2","","Bar à shooters, à partir de 21h.",""],
+["Judor","sp",44.83887,-0.57071,"2-6:18-24","","potes1 date1 calme1","","Bar et cave à cidres.",""],
+["Jungle Dreams","sm",44.83469,-0.57118,"","","potes1","","",""],
+["Karting Bowling","ba",44.88891,-0.56183,"1-4:14-25;5-6:14-26;7:14-25","bow","jeux3 potes2","","Bowling, karting et bar, côté Bordeaux-Lac.",""],
+["King Kong Bar","ch",44.85316,-0.5675,"","ck mange","date2 potes2","","Des dim sum servis avec des cocktails travaillés.",""],
+["L’Anamour","ch",44.85584,-0.56372,"","","potes1","","",""],
+["L’Âne qui tousse","sm",44.82694,-0.56765,"4-6:22-26","","potes1","","",""],
+["L’Antidote","sm",44.83085,-0.57121,"1-3:18.5-24;4-6:18.5-26;7:18.5-24","","potes1","","",""],
+["L’Arcadien","gb",44.84257,-0.58151,"1-6:17-26","","potes1","","",""],
+["L’Austra","ch",44.8591,-0.55514,"","","potes1","","",""],
+["L’Empire","sp",44.83986,-0.57135,"","hum mange","potes2 date1","14 rue de la Devise","Bar-restaurant avec comedy club et événements mensuels.",""],
+["L’Éther","sm",44.83506,-0.56787,"1-6:17-26","","potes1","","",""],
+["L’Officine","ou",44.84528,-0.58537,"2-6:18-25","","potes1","","",""],
+["L’Hexagone","pa",44.82721,-0.55013,"","","potes1","","",""],
+["La Boca Foodcourt","pa",44.82702,-0.54968,"1-2:10.5-15;3-4:10.5-24;5:10.5-25;6:10.5-26;7:10.5-23","mange","potes2","","",""],
+["La Comtesse","sp",44.8404,-0.57154,"","ck cosy","date3 calme2","","Bar à cocktails intimiste au décor de salon ancien.",""],
+["La Cueva","sp",44.83722,-0.57088,"","","potes1","","",""],
+["La Drôlerie","sp",44.84029,-0.57147,"1-7:17-26","","potes1","","",""],
+["La Flèche","sm",44.83408,-0.56642,"","","potes1","","",""],
+["La Grange","sm",44.83029,-0.57302,"1:20-26;2-6:18-26;7:20-26","","potes1","","",""],
+["La Guinguette de Fauve","sm",44.83486,-0.56487,"","bie ter","potes2","","",""],
+["La Myrtille","ch",44.86221,-0.56119,"","","potes1","","",""],
+["La Plantation","ch",44.85523,-0.57416,"1-7:8-24","","potes1","","",""],
+["La Sirène","sm",44.82702,-0.56933,"","","potes1","","",""],
+["La Solera","sp",44.83811,-0.5696,"2-6:17-24","","potes1","","",""],
+["La Taupinière","sm",44.83426,-0.56346,"","","potes1","","",""],
+["La Vie Moderne","sp",44.83763,-0.57189,"2-6:18-26","","potes1","","",""],
+["Le 119","sm",44.8255,-0.56996,"","","potes1","","",""],
+["Le Bar des Copains","sm",44.83028,-0.56867,"","","potes1","","",""],
+["Le Bar des Halles","ba",44.86284,-0.55107,"1-6:9-24;7:9-19","mange","potes1","","",""],
+["Le Bar Sardine","ch",44.85303,-0.57031,"","","potes1","","",""],
+["Le Black Sheep","sm",44.83431,-0.56352,"1-3:17-24;4-6:17-26;7:17-24","","potes1","","",""],
+["Le Bobard","pa",44.831,-0.56198,"1-4:18-24;5-6:18-26","","potes1","","",""],
+["Le Break","sm",44.83161,-0.57215,"","","potes1","","",""],
+["Le Brixton","sp",44.83918,-0.56848,"","bie","potes2","","",""],
+["Le BT","sm",44.83222,-0.57258,"1-6:14-26;7:15-26","","potes1","","",""],
+["Le Café de la Bourse","sm",44.83215,-0.57804,"","","potes1","","",""],
+["Le Carrelet","ba",44.86258,-0.5569,"","","potes1","","",""],
+["Le Casa","sm",44.83081,-0.57359,"1-6:16-26","","potes1","","",""],
+["Le Colbert","sm",44.83193,-0.57808,"","","potes1","","",""],
+["Le Contraste","sm",44.82677,-0.56944,"","","potes1","","",""],
+["Le Cou’lisse","sm",44.83254,-0.57113,"2-6:18-22","vin mange","date1 calme1","","Vins et tapas.",""],
+["Le Get","pa",44.82842,-0.56142,"","","potes1","","",""],
+["Le Globe","gb",44.84058,-0.58125,"1-6:8-24;7:16-20","","potes1","","",""],
+["Le Gorille","sm",44.8305,-0.57194,"","","potes1","","",""],
+["Le Graal","sm",44.83373,-0.5658,"","","potes1","","",""],
+["Le Karadoc","pa",44.82835,-0.56117,"1-7:18-26","","potes1","","",""],
+["Le Lucifer","sm",44.8305,-0.58,"","bie","potes2","","",""],
+["Le Maryland","sm",44.83333,-0.57321,"","","potes1","","",""],
+["Le Milo’s","sp",44.84032,-0.57129,"","","potes1","","",""],
+["Le Motel","sp",44.83687,-0.57203,"","","potes1","","",""],
+["Le New York","ba",44.87097,-0.54749,"","","potes1","","",""],
+["Le P’tit Bar","ou",44.84333,-0.58642,"","","potes1","","",""],
+["Le Pari Tourny","qu",44.84473,-0.57643,"1-7:8-21","","potes1","","",""],
+["Le Pas de Lune","pa",44.83212,-0.56087,"2-4:17-24;5-6:17-26","","potes1","","",""],
+["Le Pavillon Noir","sp",44.83816,-0.57095,"","","potes1","","",""],
+["Le Petit Prince","sm",44.82957,-0.56829,"","","potes1","","",""],
+["Le Quatre Vins","rd",44.84437,-0.55272,"1-7:19-21.5","vin mange","calme1","","",""],
+["Le Ranelagh","ch",44.85816,-0.56693,"","","potes1","","",""],
+["Le Réservoir","ou",44.85831,-0.62406,"","","potes1","","",""],
+["Le Riche","gb",44.8417,-0.58125,"1:14-25.5;2-5:11.5-25.5;6:15-25.5","","potes1","","",""],
+["Le Rickangel","ou",44.84858,-0.59756,"1-2:7.25-20.5;3:7.25-14;4-5:7.25-20.5;7:7.5-20.5","","potes1","","",""],
+["Le Sobre Chartrons","ch",44.85004,-0.57025,"1:17-24;2-6:10-24","","potes1","","",""],
+["Le Soly","rd",44.84875,-0.54558,"","","potes1","","",""],
+["Le Solztice","pa",44.82289,-0.55485,"","","potes1","","",""],
+["Le Sur Mesure","sp",44.83831,-0.56966,"1-6:16.5-26;7:17-24.5","","potes1","","",""],
+["Le Tequila","sm",44.83619,-0.56612,"","","potes1","","",""],
+["Le Topeka","pa",44.8259,-0.5545,"","","potes1","","",""],
+["Le Toulousain","pa",44.82667,-0.5574,"","","potes1","","",""],
+["Le Verre Sifflé","ou",44.85197,-0.58114,"","","potes1","","",""],
+["Le Victoria","sm",44.83568,-0.56872,"","","potes1","","",""],
+["Le Xaintrailles","ou",44.828,-0.59291,"1-7:8-24","","potes1","","",""],
+["Le Zèbre","sm",44.82642,-0.56927,"","","potes1","","",""],
+["Les Berthom","sp",44.83791,-0.5709,"1-2:17-24;3-4:17-25;5-6:17-26;7:17-24","bie mange","potes2","","Bar spécialisé dans les bières, belges notamment.",""],
+["Les Copains d’abord","sm",44.83325,-0.56489,"","bie","potes2","","",""],
+["Les Furies Bergères","sm",44.83268,-0.56365,"","","potes1","","",""],
+["Les Mauvais Garçons","sp",44.83663,-0.56989,"1-7:17-26","","potes1","","",""],
+["Les Preuves du Contraire","sm",44.83183,-0.56731,"3-6:19-22.5;7:11-15","mange","potes1","","",""],
+["Levain Le Vin","sm",44.83637,-0.56698,"2-6:18-22.5","vin mange","date1 calme2","","Bar à vin et boulangerie à la même adresse.",""],
+["Levrette Café","sp",44.84056,-0.57099,"2-3:18-26;4-6:17-26","bie","potes2","","",""],
+["Lola’s Bar","sm",44.83479,-0.56501,"","","potes1","","",""],
+["Lord Lion","sm",44.83289,-0.58002,"1-6:17-26","bie","potes2","","",""],
+["Madame Pang","sp",44.83993,-0.57152,"2-4:19-25;5-6:19-26","ck mange","date2 potes1","","Cocktails et cuisine d’inspiration asiatique.",""],
+["Magnus","sp",44.83835,-0.57562,"1-2:16-25;3-5:16-26;6:15-26;7:16-25","","potes1","","",""],
+["Mille et Une Bières","ba",44.88712,-0.54878,"1-3:12-20;4:12-21;5-6:12-20","bie bil","potes2 jeux1","42 rue Edmond-Besse","Cave et bar à bières avec billard. Ferme tôt.",""],
+["Minus Pub","sm",44.83518,-0.56948,"1-2:16-24;3-6:16-26;7:16-24","bie","potes2","72 cours Victor-Hugo","",""],
+["Molly Malone’s","ch",44.8538,-0.56675,"1-7:10.5-26","live bie","potes2 live2","83 quai des Chartrons","Pub irlandais des quais, avec concerts.",""],
+["Mosaïc","ou",44.84036,-0.599,"1:12-14.5;2-6:16.5-21.5;7:10-13","","potes1","","",""],
+["Motto","sp",44.84011,-0.57348,"","","potes1","","",""],
+["Mushroom Café","gb",44.84056,-0.58148,"1-3:16-25;4-6:15-26;7:16-23","","potes1","","",""],
+["Osmo","ba",44.8682,-0.56324,"","","potes1","","",""],
+["Papin","sp",44.84002,-0.57145,"","","potes1","","",""],
+["Peaky Pub","sp",44.83491,-0.57463,"","bie","potes2","","",""],
+["Petrouchka","sm",44.83004,-0.57227,"","","potes1","","",""],
+["Philippe","sp",44.83651,-0.57024,"1-7:15-26","","potes1","","",""],
+["Piana Vyshnia","sm",44.83205,-0.57278,"1-4:16-24;5-6:13-26;7:16-24","","potes1","","",""],
+["Potch","sm",44.8296,-0.57244,"2-6:20-26","","potes1","","",""],
+["Pub Saint-Aubin","sm",44.83081,-0.57187,"","bil bie","potes2 jeux1","","Pub étudiant avec billard, place de la Victoire.",""],
+["Punta Cana","rd",44.83961,-0.55978,"","","potes1","","",""],
+["R.D.V.","pa",44.82812,-0.56004,"","","potes1","","",""],
+["RedCat Bar","sp",44.83812,-0.57097,"","","potes1","","",""],
+["Road House Saint-Pierre","sp",44.83964,-0.56907,"","","potes1","","",""],
+["Road House Gambetta","gb",44.84163,-0.58219,"","bil bie","potes2 jeux1","","",""],
+["Sherlock Holmes","gb",44.84151,-0.58189,"1:15-24;2-5:15-26;6:13-26;7:13-24","match fle bil quiz soc ter bie","match3 potes3 quiz2 jeux2","16 rue Judaïque","Pub traditionnel : sport sur écran, fléchettes, billard, jeux de société et quiz de temps en temps.",""],
+["Simone","qu",44.84359,-0.57075,"1-6:16-26;7:16-24","","potes1","","",""],
+["Skull Miroir Bar","qu",44.84339,-0.5707,"","","potes1","","",""],
+["Skull Stalingrad","rd",44.84003,-0.55919,"1-7:7-26","","potes1","","",""],
+["Soho","ba",44.86562,-0.55944,"1-7:18-26","","potes1","","",""],
+["Space Factory","gb",44.83931,-0.57764,"1-5:17-25;6:16-25.5;7:17-22","bie","potes2","5 rue Beaubadat","Bar à bières artisanales.",""],
+["Sputnik Bar","sp",44.83782,-0.57156,"1-6:18-26","","potes1","","",""],
+["Sweeney Todd’s","sp",44.83794,-0.56765,"2-5:17-26;6:12-26;7:12-24","bie","potes2","2 cours d’Alsace-et-Lorraine","",""],
+["Tchin Tchin Wine Bar","sp",44.84029,-0.56977,"1:15-22.5;2-5:16-22.5;6-7:15-22.5","vin","date1 calme2","","Bar à vin entre la place Saint-Pierre et la Bourse.",""],
+["The Blarney Stone","sp",44.83477,-0.57364,"","bie","potes2","144 cours Victor-Hugo","",""],
+["The Central Pub","rd",44.84149,-0.56192,"1-7:9-26","bie mange ter","potes2","7 quai des Queyries","Pub dans l’ancienne gare d’Orléans, face aux quais. Ouvert toute l’année.",""],
+["The Central Pub Gambetta","gb",44.84204,-0.58008,"","bie mange","potes2","","",""],
+["The Cock and Bull","sp",44.83635,-0.57591,"1-5:15-26;6-7:12-26","match quiz bie","match2 quiz3 potes3","23 rue Duffour-Dubergier","Pub étudiant avec un large choix de bières, souvent plein les soirs de match.","1:Quiz à thème"],
+["The Dog and Duck","qu",44.84376,-0.5708,"1-5:16-26;6-7:12-26","bie","potes2","","",""],
+["The Frog and Rosbif","sp",44.83776,-0.5681,"","match bie mange","match3 potes3","23 rue Ausone","Grand pub anglais qui diffuse un gros programme de foot, rugby et même de fléchettes.",""],
+["The Grizzly Pub","sm",44.83045,-0.57226,"1-7:12-26","match bie ck","match2 potes3 fete1","12 place de la Victoire","Repaire étudiant et sportif, 14 bières à la pression. Happy hour de 18h à 21h.",""],
+["The King’s Head","sp",44.83548,-0.57321,"","bie","potes2","","",""],
+["The Market Tavern","ch",44.85254,-0.57227,"1-5:17-26;6-7:11-26","match soc quiz live bie","potes2 match2 quiz2 jeux1","15 rue Rode","Pub des Chartrons : matchs, jeux de société, quiz à thème et musique live.",""],
+["The Oxford Arms","ou",44.84166,-0.58393,"1-6:10.5-26;7:17-25","bie","potes2","","",""],
+["The Ramblin’ Man","sp",44.83725,-0.56671,"2-5:18-26;6-7:17-26","bie","potes2","","",""],
+["The Secret","ou",44.86316,-0.57305,"","","potes1","","",""],
+["The Starfish","sp",44.83724,-0.57077,"1:16-25;2-6:16-26;7:16-24","bie","potes2","","",""],
+["The Wall Street","sp",44.8401,-0.56938,"","bie vin ck","potes2","","Plus de 70 bières, vins et cocktails de saison, dès l’afterwork.",""],
+["Toucan Fringant","sm",44.8344,-0.56362,"","","potes1","","",""],
+["Un Singe en Hiver","ou",44.84994,-0.58585,"","","potes1","","",""],
+["Walky","sm",44.82782,-0.5687,"","","potes1","","",""],
+["Whose Bar","sm",44.8354,-0.56859,"","match bab bil fle bie","match3 jeux3 potes3","52 cours Victor-Hugo","Plusieurs écrans, et un sous-sol avec baby-foot, billard, fléchettes et ping-pong.",""],
+["Wine Moment","ch",44.85397,-0.5665,"","vin","date1 calme1","","",""],
+["World of Craft","sm",44.83248,-0.57273,"1-7:17-26","bie","potes2","","Bar consacré aux bières craft.",""],
+["Yarra","ch",44.84996,-0.57227,"","","potes1","","",""],
+["Zig Zag Bar","sm",44.8284,-0.57461,"2-7:16-26","","potes1","","",""],
+["Zone Rouge","sm",44.82745,-0.56884,"2-7:12-26","","potes1","","",""],
+["El Chuchumbe","sm",44.8347,-0.5693,"3-6:18-26","dj live","fete3 potes2","6 rue de Causserouge","Bar latino où l’on vient danser la salsa.",""]
+];
+OSM.forEach(([n,q,la,lo,h,t,m,a,d,e])=>{const ev={};if(e){const[j,x]=e.split(':');ev[j]=x}RAW.push([n,q,a,0,t,m,h,d,ev,'',,n==='El Chuchumbe'?[la,lo,1]:[la,lo]])});
+const BARS=RAW.map(b=>{const[n,q,a,p,t,m,h,d,e={},note='',s,g]=b,o={};
+ h&&h.split(';').forEach(x=>{const[j,r]=x.split(':'),[u,v=u]=j.split('-').map(Number),z=r.split('-').map(Number);for(let i=u;i<=v;i++)o[i]=z});
+ const mo={};m.split(' ').forEach(x=>mo[x.slice(0,-1)]=+x.slice(-1));
+ return{id:n.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase(),n,q,a,p,t:t?t.split(' '):[],g:g||POS[n],x:!!g,m:mo,h:h?o:null,d,e,note,s}});
+
+const now=()=>{const p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',weekday:'short',hour:'2-digit',minute:'2-digit',month:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
+ return{d:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(p.weekday)+1,t:+p.hour+p.minute/60,mo:+p.month}};
+// avant 5h du matin, « ce soir » reste la soirée de la veille
+const eve=()=>{const x=now();return x.t<5?(x.d+5)%7+1:x.d};
+const hh=x=>{x=x%24;const m=Math.round(x%1*60);return Math.floor(x)+'h'+(m?String(m).padStart(2,'0'):'')};
+const off=b=>{if(!b.s)return false;const m=now().mo;return m<b.s[0]||m>b.s[1]};
+const isOpen=b=>{if(off(b))return false;if(!b.h)return null;const x=now(),a=b.h[x.d],y=b.h[(x.d+5)%7+1];return!!(a&&x.t>=a[0]&&x.t<a[1]||y&&y[1]>24&&x.t<y[1]-24)};
+const openOn=(b,d)=>off(b)?false:b.h?!!b.h[d]:b.n==='Le Beau Jeu'&&d===1?false:null;
+
+/* Événements datés : base partagée « events » {bar: identifiant ou '' , tag: 'match' pour tous les bars à matchs, title, kind, date, time, note} */
+let EV=[],db=null,dbState='wait';
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const baseDate=()=>{const s=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return now().t<5?addD(s,-1):s};
+const selDate=()=>addD(baseDate(),(day()-eve()+7)%7);
+const fd=(s,o)=>new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',...o}).format(new Date(s+'T12:00:00Z'));
+const when=e=>{const n=baseDate();return(e.date===n?'Ce soir':e.date===addD(n,1)?'Demain':fd(e.date,{weekday:'short',day:'numeric',month:'short'}))+(e.time?' à '+e.time.replace(':','h').replace(/^0/,'').replace(/h00$/,'h'):'')};
+// événement à montrer pour un bar : celui du jour choisi, sinon le prochain
+const special=b=>{const n=baseDate(),d=S.when?selDate():'';return EV.find(e=>(d?e.date===d:e.date>=n)&&(e.bar===b.id||e.tag&&b.t.includes(e.tag)&&(d||S.mood===e.tag)))};
+const hasEv=b=>!!special(b)||!!S.when&&!!b.e[day()]||!S.when&&!!b.e[eve()];
+const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.500l3.200 6.800 7.300.9-5.400 5.100 1.400 7.400L12 18.100l-6.500 3.600 1.400-7.400L1.500 9.200l7.300-.9z"/></svg>';
+let fav=new Set;try{fav=new Set(JSON.parse(localStorage.getItem('zinc-fav')||'[]').map(i=>({thelonious:'18bourbonstreet',iboat:'ublo'})[i]||i))}catch{}
+const S={mood:'',when:'',tags:[],q:[],p:[],only:false,map:false,ev:false};let lim=40,lastQ='';
+const txt=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase();
+const day=()=>S.when==='now'||!S.when?eve():+S.when;
+const has=(a,v)=>a.includes(v);
+const pass=(b,s=S)=>{if(s.ev&&!hasEv(b)||s.only&&!fav.has(b.id)||s.mood&&!b.m[s.mood])return false;
+ if(!s.tags.every(t=>has(b.t,t))||s.q.length&&!has(s.q,b.q)||s.p.length&&!has(s.p,b.p))return false;
+ if(s.when==='now'&&isOpen(b)===false||+s.when&&openOn(b,+s.when)===false)return false;
+ const k=txt($('q').value.trim());return!k||k.split(/\s+/).every(w=>txt([b.n,b.a,b.d,Q[b.q],...b.t.map(t=>T[t])].join(' ')).includes(w))};
+const known=b=>S.when?(S.when==='now'?isOpen(b):openOn(b,+S.when))!==null:true;
+const score=b=>(S.mood?b.m[S.mood]*3:0)+(b.e[day()]?2:0)+(special(b)?4:0)+(known(b)?1:0)+(b.x?0:1)+(b.d?1:0)-(off(b)?9:0);
+const results=()=>BARS.filter(b=>pass(b)).sort((a,b)=>score(b)-score(a)||a.n.localeCompare(b.n,'fr'));
+const maps=b=>b.x?'https://www.google.com/maps/dir/?api=1&destination='+b.g.slice(0,2):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.n+' '+b.a.replace(/, \d+e étage/,'')+' Bordeaux');
+const status=b=>{if(off(b))return['Fermé hors saison, ouvre de mai à septembre',0];
+ if(!b.h)return[b.note||'Horaires à vérifier',0];
+ const o=isOpen(b);if(!+S.when&&o){const x=now(),a=b.h[x.d],e=a&&x.t>=a[0]?a[1]:b.h[(x.d+5)%7+1][1];return['Ouvert, ferme à '+hh(e).replace(/^0h$/,'minuit'),1]}
+ const d=day(),a=b.h[d];return[D[d]+(a?' : '+hh(a[0])+' à '+hh(a[1]).replace(/^0h$/,'minuit'):' : fermé'),0]};
+
+const spec=x=>`<p class="sp">${star}<span>${esc(when(x))} : ${esc(x.title)}${x.tag?' (diffusion à confirmer avec le bar)':''}${x.note?'. '+esc(x.note):''}</span></p>`;
+function card(b){const[s,o]=status(b),ev=b.e[day()],x=special(b);
+ return`<article class="c" id="b-${b.id}"><header><h3>${esc(b.n)}</h3><button class="heart" data-f="${b.id}" aria-pressed="${fav.has(b.id)}" aria-label="Garder ${esc(b.n)}"><svg viewBox="0 0 24 24"><path d="M12 21S3 15 3 8.500A4.800 4.800 0 0 1 12 6a4.800 4.800 0 0 1 9 2.500C21 15 12 21 12 21z"/></svg></button></header>
+<p class="meta">${Q[b.q]}${b.p?`, <span title="Budget indicatif">${'€'.repeat(b.p)}</span>`:''}</p>${x?spec(x):''}${ev?`<p class="ev">${D[day()]} : ${esc(ev)}</p>`:''}${b.d?`<p>${esc(b.d)}</p>`:'<p class="meta">Ambiance et activités pas encore renseignées.</p>'}
+<div class="tags">${b.t.map(t=>has(S.tags,t)?`<b>${T[t]}</b>`:`<span>${T[t]}</span>`).join('')}</div>
+<p class="st ${o?'y':''}">${esc(s)}</p>${b.h&&b.note?`<p class="meta">${esc(b.note)}</p>`:''}
+<div class="foot"><span>${esc(b.a)}</span><div><button class="lk" data-see="${b.id}">Carte</button><a href="${esc(maps(b))}" target="_blank" rel="noopener">Itinéraire</a></div></div></article>`}
+
+const chip=(k,v,l,on,dis)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${on}"${dis?' disabled':''}>${l}</button>`;
+function draw(){
+ document.querySelectorAll('.arch').forEach(a=>a.setAttribute('aria-pressed',a.dataset.m===S.mood));
+ const e=eve();$('days').innerHTML=chip('when','','Peu importe quand',!S.when)+chip('when','now','Ouvert maintenant',S.when==='now')+[0,1,2,3,4,5,6].map(k=>{const i=(e-1+k)%7+1;return chip('when',i,k?D[i]:'Ce soir',S.when===String(i))}).join('')+chip('ev',1,'Avec un événement',S.ev);
+ const cnt=x=>BARS.some(b=>pass(b,{...S,...x}));
+ $('groups').innerHTML=GR.map(([g,l])=>`<fieldset><legend>${g}</legend><div>${l.split(' ').map(t=>{const on=has(S.tags,t);return chip('tags',t,T[t],on,!on&&!cnt({tags:[...S.tags,t]}))}).join('')}</div></fieldset>`).join('')
+ +`<fieldset><legend>Quartier</legend><div>${Object.keys(Q).map(k=>{const on=has(S.q,k);return chip('q',k,Q[k],on,!on&&!cnt({q:[k]}))}).join('')}</div></fieldset>`
+ +`<fieldset><legend>Budget indicatif</legend><div>${[1,2,3].map(k=>{const on=has(S.p,k);return chip('p',k,'€'.repeat(k),on,!on&&!cnt({p:[k]}))}).join('')}</div></fieldset>`;
+ const n=S.tags.length+S.q.length+S.p.length;$('ftitle').textContent='Critères'+(n?' ('+n+')':'');
+ const sg=JSON.stringify([S,$('q').value]);if(sg!==lastQ){lastQ=sg;lim=40}
+ const r=results(),m=M.find(x=>x[0]===S.mood);
+ $('count').textContent=r.length+(r.length>1?' bars ':' bar ')+(S.only?'dans ma sélection':m?m[2]:'à Bordeaux');
+ $('list').innerHTML=r.length?r.slice(0,lim).map(card).join('')+(r.length>lim?`<button class="sec" id="more">Afficher plus de bars (${r.length-lim})</button>`:''):`<div class="empty"><h3>${S.only&&!fav.size?'Votre sélection est vide':'Aucun bar ne coche tout ça'}</h3><p>${S.only&&!fav.size?'Touchez le cœur d’un bar pour le garder ici.':'Retirez un critère ou changez de jour.'}</p><button class="go" data-clear>Tout effacer</button></div>`;
+ $('list').hidden=S.map&&!!r.length;$('mapbox').hidden=!S.map||!r.length;$('vlist').setAttribute('aria-pressed',!S.map);$('vmap').setAttribute('aria-pressed',S.map);
+ $('all').hidden=r.length===BARS.length;if(S.map&&r.length)pins(r);
+ $('pick').disabled=$('copy').disabled=!r.length;
+ $('favs').textContent=`Ma sélection (${fav.size})`;$('favs').setAttribute('aria-pressed',S.only)}
+// carte : fonds IGN locaux, un niveau de détail par zoom
+let map,layer,bases,lastKey='',shown=[];
+const merc=(x,y)=>L.CRS.EPSG3857.unproject(L.point(x,y));
+function initMap(){
+ map=L.map('map',{minZoom:11.5,maxZoom:17,scrollWheelZoom:false,zoomSnap:.5,maxBoundsViscosity:1,attributionControl:true});
+ map.attributionControl.setPosition('bottomleft').setPrefix('').addAttribution('© IGN Géoplateforme');
+ const im=(f,a,b,c,d,z)=>L.imageOverlay('carte/'+f+'.webp',[merc(a,b),merc(c,d)],{zIndex:z});
+ const y=[5601524.085,5599154.537,5596784.989,5594415.441,5592045.893];
+ bases=[L.layerGroup([im('z14',-72246.067,y[4],-53901.18,y[0],1),im('z14n',-72246.067,y[0],-53901.18,5606269.187,1)]),
+  L.layerGroup([im('z15a',-67659.845,y[2],-58487.402,y[0],2),im('z15b',-67659.845,y[4],-58487.402,y[2],2)]),
+  L.layerGroup(['a','b','c','d'].map((k,i)=>im('z16'+k,-65366.734,y[i+1],-60780.513,y[i],3)))];
+ map.setMaxBounds([merc(-72246,y[4]),merc(-53901,5606269)]);
+ bases[0].addTo(map);layer=L.layerGroup().addTo(map);
+ map.on('zoomend',()=>{const z=map.getZoom();[[1,14.5],[2,15.5]].forEach(([i,m])=>z>=m?bases[i].addTo(map):bases[i].remove());$('map').classList.toggle('near',z>=17);group()});
+ map.on('click',()=>map.scrollWheelZoom.enable());map.on('mouseout',()=>map.scrollWheelZoom.disable());
+}
+const pop=b=>{const ev=b.e[day()],x=special(b);return`<h3>${esc(b.n)}</h3><p>${Q[b.q]}${b.p?', '+'€'.repeat(b.p):''}</p>${x?spec(x):''}${ev?`<p class="ev">${D[day()]} : ${esc(ev)}</p>`:''}${b.d?`<p>${esc(b.d)}</p>`:''}<p><strong>${esc(status(b)[0])}</strong></p><p>${esc(b.a)}${b.g[2]?'<br>Repère approximatif':''}</p><a class="it" href="${esc(maps(b))}" target="_blank" rel="noopener">Itinéraire</a>`};
+// regroupe les bars dont les repères se toucheraient à l'écran
+function group(open){
+ const z=map.getZoom(),g=[];layer.clearLayers();
+ shown.forEach(b=>g.push({p:map.project(b.g.slice(0,2),z),l:[b]}));
+ for(let go=z<17;go;){go=false;for(let i=0;i<g.length&&!go;i++)for(let j=i+1;j<g.length;j++){const a=g[i],b=g[j],n=a.l.length+b.l.length;
+  if(a.p.distanceTo(b.p)<(n>2?44:32)){a.p=a.p.multiplyBy(a.l.length).add(b.p.multiplyBy(b.l.length)).divideBy(n);a.l.push(...b.l);g.splice(j,1);go=true;break}}}
+ g.forEach(({l,p})=>{
+  if(l.length>1){const ll=l.map(b=>b.g.slice(0,2)),s=38+Math.min(l.length,12)*1.5;
+   return L.marker(map.unproject(p,z),{icon:L.divIcon({className:'grp'+(l.some(special)?' gs':''),html:l.length,iconSize:[s,s]}),title:l.map(b=>b.n).join(', '),alt:l.length+' bars'}).on('click',()=>map.flyToBounds(L.latLngBounds(ll),{maxZoom:17,padding:[50,50],duration:.5})).addTo(layer)}
+  const b=l[0],m=L.marker(b.g.slice(0,2),{icon:L.divIcon({className:'pin'+(special(b)?' ev1 st1':b.e[day()]?' ev1':''),html:`<i></i>${special(b)?star:''}<span>${esc(b.n)}</span>`,iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-28]}),title:b.n,alt:b.n}).bindPopup(pop(b),{maxWidth:260,minWidth:210}).addTo(layer);
+  if(open===b.id)m.openPopup()})}
+function pins(r){
+ if(!window.L){$('map').textContent='La carte n’a pas pu se charger. Réessayez avec une connexion.';return}
+ if(!map)initMap();map.invalidateSize();const el=$('map');map.setMinZoom(Math.ceil(2*(14+Math.log2(Math.max(el.clientWidth/1920,el.clientHeight/1488))))/2);shown=r;const k=r.map(b=>b.id).sort().join();
+ if(k!==lastKey){lastKey=k;map.fitBounds(L.latLngBounds(r.map(b=>b.g.slice(0,2))),{paddingTopLeft:[34,40],paddingBottomRight:[34,24],maxZoom:16,animate:false})}group()}
+function see(id){S.map=true;draw();const b=shown.find(x=>x.id===id);if(!map||!b)return;map.setView(b.g.slice(0,2),17,{animate:false});group(id);$('mapbox').scrollIntoView({block:'center'})}
+const view=m=>{S.map=m;draw()};
+function clear(){Object.assign(S,{mood:'',when:'',tags:[],q:[],p:[],only:false,ev:false});$('q').value='';setHash();draw()}
+const setHash=()=>{try{history.replaceState(null,'',S.mood?'#'+S.mood:'#tout')}catch{}};
+
+$('arcade').innerHTML=M.map(([k,l,,s])=>`<button class="arch" data-m="${k}" aria-pressed="false"><svg viewBox="0 0 100 104" aria-hidden="true"><path d="M0 104V50a50 50 0 0 1 100 0v54z" fill="#d9bb84"/><path d="M50 0v10M15 15l8 8M85 15l-8 8M0 50h8M92 50h8M0 78h8M92 78h8" stroke="#b08e55" stroke-width="2"/><path class="in" d="M8 104V50a42 42 0 0 1 84 0v54z"/><path d="M43 0h14l-3 13h-8z" fill="#fff3d8"/><path d="M8 96h84v8H8z" fill="#8a4a2c"/>${s}</svg>${l}</button>`).join('');
+$('arcade').onclick=e=>{const a=e.target.closest('.arch');if(!a)return;S.mood=S.mood===a.dataset.m?'':a.dataset.m;S.only=false;setHash();draw()};
+document.querySelector('main').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if('clear'in t.dataset)return clear();
+ if(t.id==='more'){lim+=40;return draw()}
+ if(t.dataset.see)return see(t.dataset.see);
+ if(t.dataset.f){const i=t.dataset.f;fav.has(i)?fav.delete(i):fav.add(i);try{localStorage.setItem('zinc-fav',JSON.stringify([...fav]))}catch{}
+  if(S.only)draw();else{t.setAttribute('aria-pressed',fav.has(i));$('favs').textContent=`Ma sélection (${fav.size})`}return}
+ const{k,v}=t.dataset;if(!k)return;
+ if(k==='ev')S.ev=!S.ev;else if(k==='when')S.when=v;else{const x=k==='p'?+v:v;S[k]=has(S[k],x)?S[k].filter(y=>y!==x):[...S[k],x]}
+ draw();document.querySelector(`[data-k="${k}"][data-v="${v}"]`)?.focus({preventScroll:true})});
+$('reset').onclick=$('all').onclick=clear;$('vlist').onclick=()=>view(false);$('vmap').onclick=()=>view(true);let tq;$('q').oninput=()=>{clearTimeout(tq);tq=setTimeout(draw,120)};
+$('favs').onclick=()=>{const o=!S.only;Object.assign(S,{mood:'',when:'',tags:[],q:[],p:[],only:o,ev:false});$('q').value='';setHash();draw()};
+let last='';
+function pick(){let r=results().filter(b=>!off(b));if(r.some(b=>b.d))r=r.filter(b=>b.d);if(!r.length)r=results();if(r.length>1)r=r.filter(b=>b.id!==last);const b=r[Math.floor(Math.random()*r.length)];if(!b)return;last=b.id;
+ const ev=b.e[day()];$('dbody').innerHTML=`<p>Ce sera</p><h3>${esc(b.n)}</h3><p>${esc(b.d)}</p>${special(b)?spec(special(b)):ev?`<p><strong>${D[day()]} : ${esc(ev)}</strong></p>`:''}<p>${esc(b.a||Q[b.q])}<br>${esc(status(b)[0])}</p><div class="row"><a class="go" href="${esc(maps(b))}" target="_blank" rel="noopener">On y va</a><button class="sec" id="again">Un autre</button><button class="sec" id="close">Fermer</button></div>`;
+ if(!$('dlg').open)$('dlg').showModal();$('again').onclick=pick;$('close').onclick=()=>$('dlg').close()}
+$('pick').onclick=pick;$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('copy').onclick=async()=>{const r=results().slice(0,10),c=$('copy');try{await navigator.clipboard.writeText('On va où ?\n'+r.map(b=>`- ${b.n}, ${b.a||Q[b.q]}`).join('\n'));c.textContent=`${r.length} ${r.length>1?'bars copiés':'bar copié'}`}catch{c.textContent='Copie impossible'}setTimeout(()=>c.textContent='Copier la liste',2000)};
+// bandeau : événements datés, puis rendez-vous habituels de ce soir
+function bill(){
+ const n=baseDate(),tile=(a,b,c,tx,ac)=>`<article class="ti"><div class="dt"><span>${a}</span><b>${b}</b><span>${c}</span></div><div class="tx">${tx}<div class="ac">${ac}</div></div></article>`,
+ by=new Map(BARS.map(b=>[b.id,b])),
+ dated=EV.filter(e=>e.date>=n).slice(0,20).map(e=>{const b=by.get(e.bar);return tile(e.date===n?'Ce soir':esc(fd(e.date,{weekday:'short'})),esc(fd(e.date,{day:'numeric'})),esc(fd(e.date,{month:'short'})),
+  `<strong>${esc(e.title)}</strong><span>${b?esc(b.n):'Dans les bars à matchs'}${e.time?', '+esc(e.time.replace(':','h')):''}</span>${e.note?`<span>${esc(e.note)}</span>`:e.kind?`<span>${esc(e.kind)}</span>`:''}`,
+  `<button data-go="${b?esc(b.id):''}" data-d="${esc(e.date)}">${b?'Voir le bar':'Voir les bars'}</button>${solo?'':`<button data-ed="${esc(e.id)}">Modifier</button>`}`)}),
+ wk=BARS.filter(b=>b.e[eve()]&&!off(b)&&!EV.some(e=>e.bar===b.id&&e.date===n)).map(b=>tile('Ce soir',esc(fd(n,{day:'numeric'})),esc(fd(n,{month:'short'})),`<strong>${esc(b.e[eve()])}</strong><span>${esc(b.n)}</span><span>Rendez-vous habituel</span>`,`<button data-go="${b.id}">Voir le bar</button>`));
+ const tonight=dated.filter((_,i)=>EV.filter(e=>e.date>=n)[i].date===n);
+ $('affl').innerHTML=[...tonight,...wk,...dated.slice(tonight.length)].join('');
+ $('affl').hidden=!dated.length&&!wk.length;
+ $('affn').hidden=dbState==='ok'&&!$('affl').hidden;
+ $('affn').textContent=dbState==='wait'?'Chargement des événements spéciaux…':dbState==='no'?'Les événements spéciaux n’ont pas pu être chargés.'+(solo?'':' Connectez-vous à Claude pour les voir.'):'Rien d’annoncé pour l’instant. Signalez le premier événement.'}
+$('affl').onclick=e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.ed)return openEv(EV.find(x=>x.id===t.dataset.ed));
+ const id=t.dataset.go;Object.assign(S,{mood:id?'':'match',when:'',tags:[],q:[],p:[],only:false,ev:false});
+ const b=BARS.find(x=>x.id===id);$('q').value=b?b.n:'';setHash();draw();document.querySelector('main').scrollIntoView()};
+let edit=null;
+$('e-bars').innerHTML=BARS.map(b=>`<option value="${esc(b.n)}">`).join('');
+function openEv(e){edit=e||null;$('fe').reset();$('ferr').textContent=db?'':'La base d’événements n’est pas accessible pour le moment.';
+ $('fet').textContent=e?'Modifier l’événement':'Signaler un événement';$('e-del').hidden=!e;$('e-del').textContent='Supprimer';
+ $('e-bar').value=e?(BARS.find(b=>b.id===e.bar)||{n:'Tous les bars à matchs'}).n:'';$('e-title').value=e?e.title:'';if(e)$('e-kind').value=e.kind||'Autre';
+ $('e-date').value=e?e.date:baseDate();$('e-time').value=e?e.time||'':'';$('e-note').value=e?e.note||'':'';if(!$('dev').open)$('dev').showModal()}
+const fail=x=>{$('ferr').textContent=x&&x.code==='invalid_argument'?'Vous pouvez voir les événements, mais pas les modifier.':'L’enregistrement a échoué. Réessayez dans un instant.'};
+$('addev').onclick=()=>openEv();$('e-no').onclick=()=>$('dev').close();
+$('fe').onsubmit=async ev=>{ev.preventDefault();const v=$('e-bar').value.trim(),all=v==='Tous les bars à matchs',b=BARS.find(x=>txt(x.n)===txt(v));
+ if(!b&&!all){$('ferr').textContent='Choisissez un bar dans la liste proposée.';return}
+ if(!db){$('ferr').textContent='La base d’événements n’est pas accessible pour le moment.';return}
+ const o={bar:b?b.id:'',tag:all?'match':'',title:$('e-title').value.trim(),kind:$('e-kind').value,date:$('e-date').value,time:$('e-time').value,note:$('e-note').value.trim()};
+ if(!o.title||!o.date)return;$('e-ok').disabled=true;
+ try{const c=db.collection('events');await(edit?c.doc(edit.id).set(o):c.add(o));$('dev').close()}catch(x){fail(x)}$('e-ok').disabled=false};
+$('e-del').onclick=async()=>{const t=$('e-del');if(t.textContent==='Supprimer'){t.textContent='Confirmer la suppression';return}
+ t.disabled=true;try{await db.collection('events').doc(edit.id).delete();$('dev').close()}catch(x){fail(x)}t.disabled=false};
+// hors de Claude (GitHub Pages) : événements lus dans evenements.json, en lecture seule
+const solo=!window.claude;
+(async()=>{if(solo){$('addev').hidden=true;try{const a=await(await fetch('evenements.json',{cache:'no-cache'})).json();return load(a.map((e,i)=>({...e,id:'f'+i})))}catch{dbState='no';return bill()}}
+ const tm=setTimeout(()=>{if(dbState==='wait'){dbState='no';bill()}},10000);
+ try{db=await(window.claude?.use?.('db')??null)}catch{db=null}
+ if(!db){clearTimeout(tm);dbState='no';return bill()}
+ db.collection('events').onSnapshot(q=>{clearTimeout(tm);
+  load(q.docs.map(d=>({...d.data(),id:d.id})))},()=>{clearTimeout(tm);dbState='no';bill()})})();
+function load(l){const ids=new Set(BARS.map(b=>b.id));dbState='ok';
+  EV=l.filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date)&&typeof e.title==='string'&&(ids.has(e.bar)||e.tag==='match'))
+   .map(e=>({...e,time:/^\d\d:\d\d$/.test(e.time)?e.time:'',note:String(e.note||'')})).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
+  bill();draw()}
+const fromHash=()=>{const h=location.hash.slice(1);S.mood=M.some(m=>m[0]===h)?h:''};
+addEventListener('hashchange',()=>{fromHash();draw()});
+$('filters').open=innerWidth>900;
+const hot=window.claude?.hot,start=d=>{fromHash();if(d&&d.S){Object.assign(S,d.S);$('q').value=d.k||'';if(d.f){openEv(d.ed);F.forEach((i,n)=>$(i).value=d.f[n])}}draw();bill()};
+const F=['e-bar','e-title','e-kind','e-date','e-time','e-note'];
+hot?.snapshot?.(()=>({S,k:$('q').value,f:$('dev').open?F.map(i=>$(i).value):null,ed:edit}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
